@@ -1,6 +1,10 @@
 spring:
   application:
     name: estate-estimator-server
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
   config:
     import:
       - optional:file:../.env[.properties]
@@ -16,10 +20,6 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
-    properties:
-      hibernate:
-        jdbc:
-          time_zone: UTC
 
 app:
   s3:
@@ -29,6 +29,10 @@ app:
     access-key: ${S3_ACCESS_KEY:${MINIO_ROOT_USER}}
     secret-key: ${S3_SECRET_KEY:${MINIO_ROOT_PASSWORD}}
     create-bucket-if-missing: ${S3_CREATE_BUCKET:false}
+    # URL, который увидит клиент. В Docker это опубликованный порт MinIO (localhost:9000).
+    public-url: ${S3_PUBLIC_URL:http://localhost:9000}
+    # true для локального MinIO; в prod лучше закрыть бакет и отдавать фото через CDN/подписанные URL
+    public-read: ${S3_PUBLIC_READ:true}
   jwt:
     # секрет HS256, минимум 32 байта; дефолт только для локальной разработки, в prod задавать через JWT_SECRET
     secret: ${JWT_SECRET:estate-estimator-local-dev-secret-do-not-use-in-prod}

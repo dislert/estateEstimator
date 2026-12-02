@@ -9,5 +9,7 @@ public record S3Properties(
         String bucket,
         String accessKey,
         String secretKey,
-        boolean createBucketIfMissing
+        boolean createBucketIfMissing,
+        String publicUrl,
+        boolean publicRead
 ) {}

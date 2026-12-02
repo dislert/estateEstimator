@@ -55,7 +55,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     .toList();
 
                     var principal = new AuthUser(UUID.fromString(claims.getSubject()),
-                            claims.get("email", String.class));
+                            claims.get("email", String.class),
+                            roles == null ? List.of() : List.copyOf(roles));
                     var auth = new UsernamePasswordAuthenticationToken(principal, null, authorities);
                     auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(auth);

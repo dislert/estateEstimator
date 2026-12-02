@@ -13,8 +13,15 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import com.example.estateestimator.auth.exception.EmailAlreadyUsedException;
+import com.example.estateestimator.property.exception.InvalidPropertyStatusException;
+import com.example.estateestimator.property.exception.PhotoNotFoundException;
+import com.example.estateestimator.property.exception.PropertyAccessDeniedException;
+import com.example.estateestimator.property.exception.PropertyNotFoundException;
+import com.example.estateestimator.storage.InvalidPhotoException;
+import com.example.estateestimator.storage.PhotoStorageException;
 import com.example.estateestimator.user.exception.AccountBlockedException;
 
 @RestControllerAdvice
@@ -57,6 +64,55 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.CONFLICT)
     ApiError emailUsed(EmailAlreadyUsedException ex, HttpServletRequest request) {
         return ApiError.of(HttpStatus.CONFLICT.value(), "email_already_used",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(PropertyNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    ApiError propertyNotFound(PropertyNotFoundException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.NOT_FOUND.value(), "property_not_found",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(PhotoNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    ApiError photoNotFound(PhotoNotFoundException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.NOT_FOUND.value(), "photo_not_found",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(PropertyAccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    ApiError propertyAccessDenied(PropertyAccessDeniedException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.FORBIDDEN.value(), "property_access_denied",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(InvalidPropertyStatusException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    ApiError invalidPropertyStatus(InvalidPropertyStatusException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.CONFLICT.value(), "invalid_property_status",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(InvalidPhotoException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ApiError invalidPhoto(InvalidPhotoException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.BAD_REQUEST.value(), "invalid_photo",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
+    ApiError photoTooLarge(MaxUploadSizeExceededException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.PAYLOAD_TOO_LARGE.value(), "photo_too_large",
+                "Фотография не должна превышать 10 МБ", request.getRequestURI());
+    }
+
+    @ExceptionHandler(PhotoStorageException.class)
+    @ResponseStatus(HttpStatus.BAD_GATEWAY)
+    ApiError photoStorage(PhotoStorageException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.BAD_GATEWAY.value(), "photo_storage_error",
                 ex.getMessage(), request.getRequestURI());
     }
 }

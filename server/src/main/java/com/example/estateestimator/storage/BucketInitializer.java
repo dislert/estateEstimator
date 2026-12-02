@@ -12,6 +12,8 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.CreateBucketRequest;
 import software.amazon.awssdk.services.s3.model.HeadBucketRequest;
 import software.amazon.awssdk.services.s3.model.NoSuchBucketException;
+import software.amazon.awssdk.services.s3.model.PutBucketPolicyRequest;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 
 /** При старте проверяет наличие бакета; в dev/test может создать его (app.s3.create-bucket-if-missing). */
 @Component
@@ -40,5 +42,33 @@ public class BucketInitializer implements ApplicationRunner {
             s3.createBucket(CreateBucketRequest.builder().bucket(bucket).build());
             log.info("S3 bucket '{}' created", bucket);
         }
+
+        if (props.publicRead()) {
+            try {
+                s3.putBucketPolicy(PutBucketPolicyRequest.builder()
+                        .bucket(bucket)
+                        .policy(publicReadPolicy(bucket))
+                        .build());
+                log.info("S3 bucket '{}' configured for public read", bucket);
+            } catch (S3Exception e) {
+                // Не валим приложение из-за политики: в prod бакет может быть закрыт и отдаваться через CDN.
+                log.warn("Не удалось включить публичное чтение бакета '{}': {}", bucket, e.getMessage());
+            }
+        }
+    }
+
+    private static String publicReadPolicy(String bucket) {
+        return """
+                {
+                  "Version": "2012-10-17",
+                  "Statement": [{
+                    "Sid": "PublicReadGetObject",
+                    "Effect": "Allow",
+                    "Principal": "*",
+                    "Action": ["s3:GetObject"],
+                    "Resource": ["arn:aws:s3:::%s/*"]
+                  }]
+                }
+                """.formatted(bucket);
     }
 }
