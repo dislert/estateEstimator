@@ -45,5 +45,14 @@ public record LocationRequest(
         @Digits(integer = 3, fraction = 8, message = "Долгота: не более 3 цифр до и 8 после запятой")
         BigDecimal longitude,
 
-        Boolean manuallyEntered
+        Boolean manuallyEntered,
+
+        @Size(max = 1000, message = "Нормализованный адрес не должен превышать 1000 символов")
+        String normalizedAddress,
+
+        @Size(max = 100, message = "Район не должен превышать 100 символов")
+        String district,
+
+        @Pattern(regexp = "photon|manual", message = "Источник геокодирования: photon или manual")
+        String geocodingSource
 ) {}

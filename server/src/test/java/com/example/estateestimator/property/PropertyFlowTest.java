@@ -123,6 +123,9 @@ class PropertyFlowTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("draft"))
                 .andExpect(jsonPath("$.location.city").value("Richmond"))
+                .andExpect(jsonPath("$.location.geocodingSource").value("manual"))
+                .andExpect(jsonPath("$.location.normalizedAddress")
+                        .value("W Grace St 100, Richmond, VA 23220, US"))
                 .andExpect(jsonPath("$.photos", hasSize(0)))
                 .andReturn();
         return json(result).get("id").asText();
@@ -187,8 +190,32 @@ class PropertyFlowTest {
     }
 
     @Test
-    void validationRejectsInvalidFields() throws Exception {
+    void geocodedLocationStoresProviderMetadata() throws Exception {
         String token = register("owner");
+        String propertyId = createDraft(token);
+
+        String body = propertyBody("Geocoded apartment").replace(
+                "\"longitude\": -77.45380000",
+                "\"longitude\": -77.45380000,"
+                        + "\"manuallyEntered\": false,"
+                        + "\"normalizedAddress\": \"100 West Grace Street, Richmond, Virginia 23220, United States\","
+                        + "\"district\": \"Monroe Ward\","
+                        + "\"geocodingSource\": \"photon\"");
+
+        mockMvc.perform(put("/api/v1/properties/{id}", propertyId)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.location.geocodingSource").value("photon"))
+                .andExpect(jsonPath("$.location.district").value("Monroe Ward"))
+                .andExpect(jsonPath("$.location.normalizedAddress")
+                        .value("100 West Grace Street, Richmond, Virginia 23220, United States"))
+                .andExpect(jsonPath("$.location.geocodedAt").isString());
+    }
+
+    @Test
+    void validationRejectsInvalidFields() throws Exception {        String token = register("owner");
 
         mockMvc.perform(post("/api/v1/properties")
                         .header("Authorization", "Bearer " + token)

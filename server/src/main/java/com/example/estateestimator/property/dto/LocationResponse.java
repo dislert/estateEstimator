@@ -1,6 +1,7 @@
 package com.example.estateestimator.property.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 import com.example.estateestimator.property.entity.PropertyLocation;
 
@@ -13,7 +14,11 @@ public record LocationResponse(
         String houseNumber,
         BigDecimal latitude,
         BigDecimal longitude,
-        boolean manuallyEntered
+        boolean manuallyEntered,
+        String normalizedAddress,
+        String district,
+        String geocodingSource,
+        LocalDateTime geocodedAt
 ) {
     public static LocationResponse from(PropertyLocation location) {
         return new LocationResponse(
@@ -25,6 +30,10 @@ public record LocationResponse(
                 location.getHouseNumber(),
                 location.getLatitude(),
                 location.getLongitude(),
-                location.isManuallyEntered());
+                location.isManuallyEntered(),
+                location.getNormalizedAddress(),
+                location.getDistrict(),
+                location.getGeocodingSource(),
+                location.getGeocodedAt());
     }
 }

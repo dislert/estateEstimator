@@ -62,6 +62,18 @@ BEGIN
         RAISE EXCEPTION 'Нет частичного уникального индекса uq_applications_active';
     END IF;
 
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                   WHERE table_schema = 'public' AND table_name = 'locations'
+                     AND column_name = 'geocoding_source') THEN
+        RAISE EXCEPTION 'Нет колонки locations.geocoding_source';
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                   WHERE table_schema = 'public' AND table_name = 'locations'
+                     AND column_name = 'normalized_address') THEN
+        RAISE EXCEPTION 'Нет колонки locations.normalized_address';
+    END IF;
+
     SELECT string_agg(c, ', ') INTO missing
     FROM unnest(ARRAY['chk_chats_not_self', 'chk_app_not_self', 'uq_chat_combination',
                       'uq_hud_zip_bedrooms_year', 'uq_market_history']) AS c

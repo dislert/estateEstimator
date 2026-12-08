@@ -41,6 +41,12 @@ app:
     # защита от подбора учётных данных: лимиты на IP в минуту
     login-per-minute: ${RATE_LIMIT_LOGIN_PER_MINUTE:5}
     register-per-minute: ${RATE_LIMIT_REGISTER_PER_MINUTE:10}
+  photon:
+    # Прокси к Photon: клиент не обращается к внешнему сервису напрямую
+    base-url: ${PHOTON_BASE_URL:https://photon.komoot.io}
+    user-agent: ${PHOTON_USER_AGENT:estate-estimator/0.1}
+    connect-timeout-ms: ${PHOTON_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${PHOTON_READ_TIMEOUT_MS:5000}
 
 management:
   endpoints:

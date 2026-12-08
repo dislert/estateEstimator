@@ -1,6 +1,9 @@
 package com.example.estateestimator.property.service;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -50,19 +53,8 @@ public class PropertyService {
                 request.bedrooms());
         properties.saveAndFlush(property);
 
-        PropertyLocation location = new PropertyLocation(
-                property.getId(),
-                request.location().zipCode().trim(),
-                request.location().country(),
-                trimToNull(request.location().region()),
-                request.location().city().trim(),
-                trimToNull(request.location().street()),
-                trimToNull(request.location().houseNumber()),
-                request.location().latitude(),
-                request.location().longitude(),
-                Boolean.TRUE.equals(request.location().manuallyEntered()));
+        PropertyLocation location = newLocation(property.getId(), request.location());
         locations.save(location);
-
         return PropertyResponse.from(property, location, List.of());
     }
 
@@ -98,17 +90,7 @@ public class PropertyService {
         properties.saveAndFlush(property);
 
         PropertyLocation location = locations.findById(propertyId)
-                .orElseGet(() -> new PropertyLocation(
-                        propertyId,
-                        request.location().zipCode().trim(),
-                        request.location().country(),
-                        trimToNull(request.location().region()),
-                        request.location().city().trim(),
-                        trimToNull(request.location().street()),
-                        trimToNull(request.location().houseNumber()),
-                        request.location().latitude(),
-                        request.location().longitude(),
-                        Boolean.TRUE.equals(request.location().manuallyEntered())));
+                .orElseGet(() -> newLocation(propertyId, request.location()));
         applyLocation(location, request.location());
         locations.save(location);
 
@@ -159,6 +141,12 @@ public class PropertyService {
     }
 
     private static void applyLocation(PropertyLocation location, LocationRequest request) {
+        boolean manuallyEntered = Boolean.TRUE.equals(request.manuallyEntered());
+        String source = resolveGeocodingSource(request, manuallyEntered);
+        LocalDateTime geocodedAt = "photon".equals(source)
+                ? (location.getGeocodedAt() == null ? LocalDateTime.now() : location.getGeocodedAt())
+                : null;
+
         location.update(
                 request.zipCode().trim(),
                 request.country(),
@@ -168,7 +156,63 @@ public class PropertyService {
                 trimToNull(request.houseNumber()),
                 request.latitude(),
                 request.longitude(),
-                Boolean.TRUE.equals(request.manuallyEntered()));
+                manuallyEntered,
+                resolveNormalizedAddress(request),
+                trimToNull(request.district()),
+                source,
+                geocodedAt);
+    }
+
+    private static PropertyLocation newLocation(UUID propertyId, LocationRequest request) {
+        boolean manuallyEntered = Boolean.TRUE.equals(request.manuallyEntered());
+        String source = resolveGeocodingSource(request, manuallyEntered);
+        LocalDateTime geocodedAt = "photon".equals(source) ? LocalDateTime.now() : null;
+
+        return new PropertyLocation(
+                propertyId,
+                request.zipCode().trim(),
+                request.country(),
+                trimToNull(request.region()),
+                request.city().trim(),
+                trimToNull(request.street()),
+                trimToNull(request.houseNumber()),
+                request.latitude(),
+                request.longitude(),
+                manuallyEntered,
+                resolveNormalizedAddress(request),
+                trimToNull(request.district()),
+                source,
+                geocodedAt);
+    }
+
+    private static String resolveGeocodingSource(LocationRequest request, boolean manuallyEntered) {
+        if (request.geocodingSource() != null && !request.geocodingSource().isBlank()) {
+            return request.geocodingSource().trim().toLowerCase(Locale.ROOT);
+        }
+        // Если обработчик выбрал подсказку Photon, клиент передаёт normalizedAddress.
+        boolean hasPhotonResult = !manuallyEntered && trimToNull(request.normalizedAddress()) != null;
+        return hasPhotonResult ? "photon" : "manual";
+    }
+
+    private static String resolveNormalizedAddress(LocationRequest request) {
+        String normalized = trimToNull(request.normalizedAddress());
+        if (normalized != null) {
+            return normalized;
+        }
+
+        String streetLine = joinNonBlank(" ", trimToNull(request.street()), trimToNull(request.houseNumber()));
+        String regionLine = joinNonBlank(" ", trimToNull(request.region()), trimToNull(request.zipCode()));
+        return joinNonBlank(", ", streetLine, trimToNull(request.city()), regionLine, request.country());
+    }
+
+    private static String joinNonBlank(String separator, String... parts) {
+        List<String> values = new ArrayList<>();
+        for (String part : parts) {
+            if (part != null && !part.isBlank()) {
+                values.add(part.trim());
+            }
+        }
+        return values.isEmpty() ? null : String.join(separator, values);
     }
 
     private static String trimToNull(String value) {

@@ -16,6 +16,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import com.example.estateestimator.auth.exception.EmailAlreadyUsedException;
+import com.example.estateestimator.geo.exception.GeocodeNotFoundException;
+import com.example.estateestimator.geo.exception.GeocodingProviderException;
+import com.example.estateestimator.geo.exception.GeocodingTimeoutException;
+import com.example.estateestimator.geo.exception.InvalidGeoQueryException;
 import com.example.estateestimator.property.exception.InvalidPropertyStatusException;
 import com.example.estateestimator.property.exception.PhotoNotFoundException;
 import com.example.estateestimator.property.exception.PropertyAccessDeniedException;
@@ -113,6 +117,34 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_GATEWAY)
     ApiError photoStorage(PhotoStorageException ex, HttpServletRequest request) {
         return ApiError.of(HttpStatus.BAD_GATEWAY.value(), "photo_storage_error",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(InvalidGeoQueryException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ApiError invalidGeoQuery(InvalidGeoQueryException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.BAD_REQUEST.value(), "invalid_geocode_query",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(GeocodeNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    ApiError geocodeNotFound(GeocodeNotFoundException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.NOT_FOUND.value(), "geocode_not_found",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(GeocodingProviderException.class)
+    @ResponseStatus(HttpStatus.BAD_GATEWAY)
+    ApiError geocodingProvider(GeocodingProviderException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.BAD_GATEWAY.value(), "geocoding_provider_error",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(GeocodingTimeoutException.class)
+    @ResponseStatus(HttpStatus.GATEWAY_TIMEOUT)
+    ApiError geocodingTimeout(GeocodingTimeoutException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.GATEWAY_TIMEOUT.value(), "geocoding_timeout",
                 ex.getMessage(), request.getRequestURI());
     }
 }

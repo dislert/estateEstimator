@@ -45,6 +45,15 @@ public class PropertyLocation {
     @Column(name = "is_manually_entered", nullable = false)
     private boolean manuallyEntered;
 
+    @Column(name = "normalized_address", columnDefinition = "text")
+    private String normalizedAddress;
+
+    @Column(length = 100)
+    private String district;
+
+    @Column(name = "geocoding_source", length = 50)
+    private String geocodingSource;
+
     @Column(name = "geocoded_at")
     private LocalDateTime geocodedAt;
 
@@ -54,7 +63,8 @@ public class PropertyLocation {
 
     public PropertyLocation(UUID propertyId, String zipCode, String country, String region, String city,
                             String street, String houseNumber, BigDecimal latitude, BigDecimal longitude,
-                            boolean manuallyEntered) {
+                            boolean manuallyEntered, String normalizedAddress, String district,
+                            String geocodingSource, LocalDateTime geocodedAt) {
         this.propertyId = propertyId;
         this.zipCode = zipCode;
         this.country = country;
@@ -65,10 +75,16 @@ public class PropertyLocation {
         this.latitude = latitude;
         this.longitude = longitude;
         this.manuallyEntered = manuallyEntered;
+        this.normalizedAddress = normalizedAddress;
+        this.district = district;
+        this.geocodingSource = geocodingSource;
+        this.geocodedAt = geocodedAt;
     }
 
     public void update(String zipCode, String country, String region, String city, String street,
-                       String houseNumber, BigDecimal latitude, BigDecimal longitude, boolean manuallyEntered) {
+                       String houseNumber, BigDecimal latitude, BigDecimal longitude, boolean manuallyEntered,
+                       String normalizedAddress, String district, String geocodingSource,
+                       LocalDateTime geocodedAt) {
         this.zipCode = zipCode;
         this.country = country;
         this.region = region;
@@ -78,6 +94,10 @@ public class PropertyLocation {
         this.latitude = latitude;
         this.longitude = longitude;
         this.manuallyEntered = manuallyEntered;
+        this.normalizedAddress = normalizedAddress;
+        this.district = district;
+        this.geocodingSource = geocodingSource;
+        this.geocodedAt = geocodedAt;
     }
 
     public UUID getPropertyId() {
@@ -118,6 +138,18 @@ public class PropertyLocation {
 
     public boolean isManuallyEntered() {
         return manuallyEntered;
+    }
+
+    public String getNormalizedAddress() {
+        return normalizedAddress;
+    }
+
+    public String getDistrict() {
+        return district;
+    }
+
+    public String getGeocodingSource() {
+        return geocodingSource;
     }
 
     public LocalDateTime getGeocodedAt() {
