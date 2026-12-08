@@ -24,6 +24,7 @@ import com.example.estateestimator.property.exception.InvalidPropertyStatusExcep
 import com.example.estateestimator.property.exception.PhotoNotFoundException;
 import com.example.estateestimator.property.exception.PropertyAccessDeniedException;
 import com.example.estateestimator.property.exception.PropertyNotFoundException;
+import com.example.estateestimator.rental.exception.InvalidRentalInputException;
 import com.example.estateestimator.storage.InvalidPhotoException;
 import com.example.estateestimator.storage.PhotoStorageException;
 import com.example.estateestimator.user.exception.AccountBlockedException;
@@ -145,6 +146,13 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.GATEWAY_TIMEOUT)
     ApiError geocodingTimeout(GeocodingTimeoutException ex, HttpServletRequest request) {
         return ApiError.of(HttpStatus.GATEWAY_TIMEOUT.value(), "geocoding_timeout",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(InvalidRentalInputException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ApiError invalidRentalInput(InvalidRentalInputException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.BAD_REQUEST.value(), "invalid_rental_input",
                 ex.getMessage(), request.getRequestURI());
     }
 }

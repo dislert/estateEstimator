@@ -27,6 +27,7 @@ import com.example.estateestimator.property.dto.PropertyResponse;
 import com.example.estateestimator.property.dto.PropertySummaryResponse;
 import com.example.estateestimator.property.service.PropertyPhotoService;
 import com.example.estateestimator.property.service.PropertyService;
+import com.example.estateestimator.rental.dto.RentalEstimateResponse;
 import com.example.estateestimator.security.AuthUser;
 
 /**
@@ -62,6 +63,12 @@ public class PropertyController {
     public PropertyResponse get(@PathVariable UUID id,
                                 @AuthenticationPrincipal AuthUser principal) {
         return propertyService.get(id, principal);
+    }
+
+    @GetMapping("/{id}/rent-estimate")
+    public RentalEstimateResponse rentEstimate(@PathVariable UUID id,
+                                               @AuthenticationPrincipal AuthUser principal) {
+        return propertyService.estimateRent(id, principal);
     }
 
     /** Полное обновление/автосохранение существующего черновика. */

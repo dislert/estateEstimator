@@ -23,6 +23,9 @@ import com.example.estateestimator.property.exception.PropertyNotFoundException;
 import com.example.estateestimator.property.repository.PropertyLocationRepository;
 import com.example.estateestimator.property.repository.PropertyPhotoRepository;
 import com.example.estateestimator.property.repository.PropertyRepository;
+import com.example.estateestimator.rental.dto.RentalEstimateResponse;
+import com.example.estateestimator.rental.dto.RentalInput;
+import com.example.estateestimator.rental.service.RentalEstimateService;
 import com.example.estateestimator.security.AuthUser;
 
 @Service
@@ -31,12 +34,14 @@ public class PropertyService {
     private final PropertyRepository properties;
     private final PropertyLocationRepository locations;
     private final PropertyPhotoRepository photos;
+    private final RentalEstimateService rentalEstimateService;
 
     public PropertyService(PropertyRepository properties, PropertyLocationRepository locations,
-                           PropertyPhotoRepository photos) {
+                           PropertyPhotoRepository photos, RentalEstimateService rentalEstimateService) {
         this.properties = properties;
         this.locations = locations;
         this.photos = photos;
+        this.rentalEstimateService = rentalEstimateService;
     }
 
     @Transactional
@@ -69,6 +74,22 @@ public class PropertyService {
     public PropertyResponse get(UUID propertyId, AuthUser principal) {
         Property property = requireAccessible(propertyId, principal);
         return toResponse(property);
+    }
+
+    /** Расчёт аренды по характеристикам объявления; формула находится в rental-модуле. */
+    @Transactional(readOnly = true)
+    public RentalEstimateResponse estimateRent(UUID propertyId, AuthUser principal) {
+        Property property = requireAccessible(propertyId, principal);
+        PropertyLocation location = locations.findById(propertyId)
+                .orElseThrow(() -> new IllegalStateException("У объявления отсутствует локация"));
+
+        return rentalEstimateService.estimate(new RentalInput(
+                property.getId(),
+                location.getZipCode(),
+                location.getCountry(),
+                property.getCurrency(),
+                property.getArea(),
+                property.getBedrooms()));
     }
 
     /**

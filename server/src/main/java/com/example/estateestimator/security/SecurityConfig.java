@@ -54,6 +54,8 @@ public class SecurityConfig {
                                 "/favicon.ico"
                         ).permitAll()
 
+                        .requestMatchers(HttpMethod.GET, "/api/v1/analytics/rent-estimate").permitAll()
+
                         .requestMatchers("/actuator/health").permitAll()
 
                         .anyRequest().authenticated())
