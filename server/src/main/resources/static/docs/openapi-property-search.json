@@ -1,0 +1,280 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "EstateEstimator API — поиск объявлений",
+    "version": "1.0.0",
+    "description": "Публичный поиск опубликованных объявлений. Все фильтры необязательны и комбинируются через AND. Географический радиус выполняется через PostGIS geography."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Локальная разработка"
+    }
+  ],
+  "tags": [
+    {
+      "name": "search",
+      "description": "Поиск объявлений без авторизации"
+    }
+  ],
+  "paths": {
+    "/api/v1/properties/search": {
+      "get": {
+        "tags": ["search"],
+        "summary": "Поиск опубликованных объявлений",
+        "operationId": "searchProperties",
+        "description": "Возвращает только объявления со статусом published. Все параметры необязательны. Для distance_asc обязательны latitude, longitude и radiusKm.",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "query",
+            "schema": {"type": "string", "enum": ["US", "GB", "FR"]},
+            "description": "Код страны"
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {"type": "string"},
+            "description": "Регион/штат, сравнение без учёта регистра"
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "schema": {"type": "string"},
+            "description": "Город, частичное совпадение без учёта регистра"
+          },
+          {
+            "name": "zipCode",
+            "in": "query",
+            "schema": {"type": "string"},
+            "description": "Почтовый индекс, точное совпадение"
+          },
+          {
+            "name": "propertyType",
+            "in": "query",
+            "schema": {"type": "string", "enum": ["apartment", "house"]},
+            "description": "Тип недвижимости"
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "schema": {"type": "string", "enum": ["USD", "EUR", "GBP"]},
+            "description": "Валюта price-фильтров. Если цена задана без currency, применяется USD"
+          },
+          {
+            "name": "minPrice",
+            "in": "query",
+            "schema": {"type": "number", "format": "double", "minimum": 0},
+            "description": "Минимальная цена"
+          },
+          {
+            "name": "maxPrice",
+            "in": "query",
+            "schema": {"type": "number", "format": "double", "minimum": 0},
+            "description": "Максимальная цена"
+          },
+          {
+            "name": "minArea",
+            "in": "query",
+            "schema": {"type": "number", "format": "double", "minimum": 0},
+            "description": "Минимальная площадь, м²"
+          },
+          {
+            "name": "maxArea",
+            "in": "query",
+            "schema": {"type": "number", "format": "double", "minimum": 0},
+            "description": "Максимальная площадь, м²"
+          },
+          {
+            "name": "minRooms",
+            "in": "query",
+            "schema": {"type": "integer", "minimum": 0},
+            "description": "Минимальное количество комнат"
+          },
+          {
+            "name": "maxRooms",
+            "in": "query",
+            "schema": {"type": "integer", "minimum": 0},
+            "description": "Максимальное количество комнат"
+          },
+          {
+            "name": "minBedrooms",
+            "in": "query",
+            "schema": {"type": "integer", "minimum": 0},
+            "description": "Минимальное количество спален"
+          },
+          {
+            "name": "maxBedrooms",
+            "in": "query",
+            "schema": {"type": "integer", "minimum": 0},
+            "description": "Максимальное количество спален"
+          },
+          {
+            "name": "latitude",
+            "in": "query",
+            "schema": {"type": "number", "format": "double", "minimum": -90, "maximum": 90},
+            "description": "Широта центра геофильтра"
+          },
+          {
+            "name": "longitude",
+            "in": "query",
+            "schema": {"type": "number", "format": "double", "minimum": -180, "maximum": 180},
+            "description": "Долгота центра геофильтра"
+          },
+          {
+            "name": "radiusKm",
+            "in": "query",
+            "schema": {"type": "number", "format": "double", "minimum": 0, "maximum": 5000},
+            "description": "Радиус поиска в километрах; используется вместе с latitude и longitude"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {"type": "integer", "minimum": 0, "default": 0},
+            "description": "Номер страницы, начиная с 0"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
+            "description": "Размер страницы"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "created_at_desc",
+              "enum": [
+                "created_at_desc",
+                "created_at_asc",
+                "price_asc",
+                "price_desc",
+                "area_asc",
+                "area_desc",
+                "bedrooms_asc",
+                "bedrooms_desc",
+                "distance_asc"
+              ]
+            },
+            "description": "Сортировка. distance_asc доступна только при заданных latitude, longitude и radiusKm"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Постраничная выдача",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/PropertyPage"},
+                "example": {
+                  "content": [
+                    {
+                      "id": "7f1c2a3e-9b4d-4c5a-8e6f-1a2b3c4d5e6f",
+                      "title": "Cozy 2BR Apartment in Richmond",
+                      "price": 250000.00,
+                      "currency": "USD",
+                      "propertyType": "apartment",
+                      "area": 85.00,
+                      "rooms": 4,
+                      "bedrooms": 2,
+                      "country": "US",
+                      "region": "VA",
+                      "city": "Richmond",
+                      "zipCode": "23220",
+                      "latitude": 37.5481,
+                      "longitude": -77.4538,
+                      "distanceMeters": 0.0,
+                      "createdAt": "2026-11-18T15:30:00"
+                    }
+                  ],
+                  "page": 0,
+                  "size": 20,
+                  "totalElements": 1,
+                  "totalPages": 1,
+                  "first": true,
+                  "last": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректные параметры поиска",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ApiError"},
+                "example": {
+                  "timestamp": "2026-12-08T21:00:00+05:00",
+                  "status": 400,
+                  "error": "invalid_search_query",
+                  "message": "latitude, longitude and radiusKm must be provided together",
+                  "path": "/api/v1/properties/search"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PropertyPage": {
+        "type": "object",
+        "required": ["content", "page", "size", "totalElements", "totalPages", "first", "last"],
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/PropertySearchItem"}
+          },
+          "page": {"type": "integer", "minimum": 0, "example": 0},
+          "size": {"type": "integer", "minimum": 1, "example": 20},
+          "totalElements": {"type": "integer", "format": "int64", "example": 1},
+          "totalPages": {"type": "integer", "minimum": 0, "example": 1},
+          "first": {"type": "boolean", "example": true},
+          "last": {"type": "boolean", "example": true}
+        }
+      },
+      "PropertySearchItem": {
+        "type": "object",
+        "required": [
+          "id", "title", "price", "currency", "propertyType", "area", "rooms", "bedrooms",
+          "country", "region", "city", "zipCode", "latitude", "longitude", "createdAt"
+        ],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "title": {"type": "string"},
+          "price": {"type": "number", "format": "double"},
+          "currency": {"type": "string", "enum": ["USD", "EUR", "GBP"]},
+          "propertyType": {"type": "string", "enum": ["apartment", "house"]},
+          "area": {"type": "number", "format": "double"},
+          "rooms": {"type": "integer"},
+          "bedrooms": {"type": "integer", "minimum": 1, "maximum": 4},
+          "country": {"type": "string"},
+          "region": {"type": "string", "nullable": true},
+          "city": {"type": "string"},
+          "zipCode": {"type": "string"},
+          "latitude": {"type": "number", "format": "double"},
+          "longitude": {"type": "number", "format": "double"},
+          "distanceMeters": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "Расстояние до центра геофильтра; null без геофильтра"
+          },
+          "createdAt": {"type": "string", "format": "date-time"}
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "required": ["timestamp", "status", "error", "message", "path"],
+        "properties": {
+          "timestamp": {"type": "string", "format": "date-time"},
+          "status": {"type": "integer"},
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "path": {"type": "string"}
+        }
+      }
+    }
+  }
+}

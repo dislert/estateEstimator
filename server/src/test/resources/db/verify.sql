@@ -74,6 +74,18 @@ BEGIN
         RAISE EXCEPTION 'Нет колонки locations.normalized_address';
     END IF;
 
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                   WHERE table_schema = 'public' AND table_name = 'locations'
+                     AND column_name = 'location') THEN
+        RAISE EXCEPTION 'Нет geography-колонки locations.location';
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM pg_indexes
+                   WHERE schemaname = 'public' AND indexname = 'idx_locations_location'
+                     AND indexdef ILIKE '%GIST%') THEN
+        RAISE EXCEPTION 'Нет GIST-индекса idx_locations_location';
+    END IF;
+
     SELECT string_agg(c, ', ') INTO missing
     FROM unnest(ARRAY['chk_chats_not_self', 'chk_app_not_self', 'uq_chat_combination',
                       'uq_hud_zip_bedrooms_year', 'uq_market_history']) AS c
