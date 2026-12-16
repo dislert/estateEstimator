@@ -112,6 +112,12 @@ public class PropertySearchRepository implements PropertySearchRepositoryPort {
         String distanceSelect = hasGeo
                 ? "ST_Distance(l.location, " + GEO_REFERENCE + ") as distance_meters"
                 : "cast(null as double precision) as distance_meters";
+        String photoSelect = """
+                (select ph.file_url
+                   from photos ph
+                  where ph.property_id = p.id
+                  order by ph.sort_order asc, ph.created_at asc
+                  limit 1) as photo_url""";
 
         String select = """
                 select p.id as id,
@@ -129,8 +135,9 @@ public class PropertySearchRepository implements PropertySearchRepositoryPort {
                        l.zip_code as zip_code,
                        l.latitude as latitude,
                        l.longitude as longitude,
+                       %s,
                        %s
-                """.formatted(distanceSelect);
+                """.formatted(distanceSelect, photoSelect);
 
         String orderBy = request.sort().sql(hasGeo) + ", p.id asc";
 
@@ -170,7 +177,8 @@ public class PropertySearchRepository implements PropertySearchRepositoryPort {
                 asBigDecimal(tuple.get("latitude")),
                 asBigDecimal(tuple.get("longitude")),
                 asDouble(tuple.get("distance_meters")),
-                asLocalDateTime(tuple.get("created_at")));
+                asLocalDateTime(tuple.get("created_at")),
+                asString(tuple.get("photo_url")));
     }
 
     private static UUID asUuid(Object value) {

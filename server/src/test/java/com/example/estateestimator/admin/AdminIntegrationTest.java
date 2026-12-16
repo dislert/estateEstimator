@@ -150,6 +150,85 @@ class AdminIntegrationTest {
     }
 
     @Test
+    void adminListsUsersAndPropertiesWithFilters() throws Exception {
+        Session admin = createAdmin();
+        Session owner = register("owner");
+        Session buyer = register("buyer");
+        String city = "AdminListCity-" + UUID.randomUUID();
+        String publishedId = createPublishedProperty(owner.token(), city, "24997");
+        String draftId = createDraftProperty(owner.token(), city, "24997");
+
+        MvcResult usersResult = mockMvc.perform(get("/api/v1/admin/users")
+                        .header("Authorization", "Bearer " + admin.token()))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode users = objectMapper.readTree(usersResult.getResponse().getContentAsString());
+        org.assertj.core.api.Assertions.assertThat(users.isArray()).isTrue();
+        java.util.List<String> emails = new java.util.ArrayList<>();
+        users.forEach(node -> emails.add(node.get("email").asText()));
+        org.assertj.core.api.Assertions.assertThat(emails)
+                .contains(admin.email(), owner.email(), buyer.email());
+
+        mockMvc.perform(get("/api/v1/admin/users")
+                        .param("q", buyer.email().toUpperCase())
+                        .header("Authorization", "Bearer " + admin.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].email").value(buyer.email()))
+                .andExpect(jsonPath("$[0].roles[0]").value("buyer"))
+                .andExpect(jsonPath("$[0].blocked").value(false));
+
+        MvcResult propsResult = mockMvc.perform(get("/api/v1/admin/properties")
+                        .param("q", city)
+                        .header("Authorization", "Bearer " + admin.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andReturn();
+        JsonNode props = objectMapper.readTree(propsResult.getResponse().getContentAsString());
+        org.assertj.core.api.Assertions.assertThat(props.isArray()).isTrue();
+
+        mockMvc.perform(get("/api/v1/admin/properties")
+                        .param("q", city)
+                        .param("status", "published")
+                        .header("Authorization", "Bearer " + admin.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(publishedId))
+                .andExpect(jsonPath("$[0].status").value("published"))
+                .andExpect(jsonPath("$[0].ownerEmail").value(owner.email()))
+                .andExpect(jsonPath("$[0].city").value(city))
+                .andExpect(jsonPath("$[0].zipCode").value("24997"));
+
+        mockMvc.perform(get("/api/v1/admin/properties")
+                        .param("q", city)
+                        .param("status", "draft")
+                        .header("Authorization", "Bearer " + admin.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(draftId))
+                .andExpect(jsonPath("$[0].status").value("draft"));
+
+        mockMvc.perform(get("/api/v1/admin/properties")
+                        .param("status", "sold")
+                        .header("Authorization", "Bearer " + admin.token()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("invalid_admin_operation"))
+                .andExpect(jsonPath("$.traceId").isString());
+
+        mockMvc.perform(get("/api/v1/admin/users")
+                        .header("Authorization", "Bearer " + buyer.token()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("forbidden"));
+        mockMvc.perform(get("/api/v1/admin/properties")
+                        .header("Authorization", "Bearer " + buyer.token()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("forbidden"));
+        mockMvc.perform(get("/api/v1/admin/properties"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("unauthorized"));
+    }
+
+    @Test
     void adminErrorsHaveTraceIdAndMissingFileIsRejected() throws Exception {
         Session admin = createAdmin();
 
@@ -295,6 +374,35 @@ class AdminIntegrationTest {
         return """
                 {"email":"%s","password":"password123"}
                 """.formatted(email);
+    }
+
+    private String createDraftProperty(String ownerToken, String city, String zip) throws Exception {
+        MvcResult created = mockMvc.perform(post("/api/v1/properties")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Admin draft property",
+                                  "description": "Admin draft test",
+                                  "price": 250000.00,
+                                  "currency": "USD",
+                                  "propertyType": "apartment",
+                                  "area": 75.00,
+                                  "rooms": 4,
+                                  "bedrooms": 2,
+                                  "location": {
+                                    "zipCode": "%s",
+                                    "country": "US",
+                                    "region": "VA",
+                                    "city": "%s",
+                                    "latitude": 37.54810000,
+                                    "longitude": -77.45380000
+                                  }
+                                }
+                                """.formatted(zip, city)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        return objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asText();
     }
 
     private String createPublishedProperty(String ownerToken, String city, String zip) throws Exception {

@@ -71,13 +71,28 @@ public class PropertyService {
     @Transactional(readOnly = true)
     public List<PropertySummaryResponse> listOwned(UUID ownerId) {
         return properties.findByOwnerIdOrderByUpdatedAtDesc(ownerId).stream()
-                .map(PropertySummaryResponse::from)
+                .map(property -> PropertySummaryResponse.from(property,
+                        photos.findByPropertyIdOrderBySortOrderAscCreatedAtAsc(property.getId()).stream()
+                                .findFirst()
+                                .map(PropertyPhoto::getFileUrl)
+                                .orElse(null)))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public PropertyResponse get(UUID propertyId, AuthUser principal) {
         Property property = requireAccessible(propertyId, principal);
+        return toResponse(property);
+    }
+
+    /** Публичная карточка: доступна только для опубликованного объявления. */
+    @Transactional(readOnly = true)
+    public PropertyResponse getPublished(UUID propertyId) {
+        Property property = properties.findById(propertyId)
+                .orElseThrow(PropertyNotFoundException::new);
+        if (property.getStatus() != PropertyStatus.PUBLISHED) {
+            throw new PropertyNotFoundException();
+        }
         return toResponse(property);
     }
 

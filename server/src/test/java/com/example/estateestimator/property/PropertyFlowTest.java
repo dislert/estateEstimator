@@ -190,6 +190,59 @@ class PropertyFlowTest {
     }
 
     @Test
+    void publicEndpointExposesOnlyPublishedAndSearchReturnsCoverPhoto() throws Exception {
+        String token = register("owner");
+        String propertyId = createDraft(token);
+
+        // Черновик не раскрывается публично
+        mockMvc.perform(get("/api/v1/properties/{id}/public", propertyId))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("property_not_found"))
+                .andExpect(jsonPath("$.traceId").isString());
+
+        MockMultipartFile photo = new MockMultipartFile(
+                "file", "cover.png", "image/png", new byte[]{1, 2, 3, 4});
+        MvcResult uploadResult = mockMvc.perform(multipart("/api/v1/properties/{id}/photos", propertyId)
+                        .file(photo)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String photoUrl = json(uploadResult).get("url").asText();
+
+        mockMvc.perform(post("/api/v1/properties/{id}/publish", propertyId)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/properties/mine")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].photoUrl").value(photoUrl));
+
+        mockMvc.perform(get("/api/v1/properties/{id}/public", propertyId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(propertyId))
+                .andExpect(jsonPath("$.title").value("Cozy apartment"))
+                .andExpect(jsonPath("$.description").value("Тестовое объявление"))
+                .andExpect(jsonPath("$.status").value("published"))
+                .andExpect(jsonPath("$.location.city").value("Richmond"))
+                .andExpect(jsonPath("$.photos", hasSize(1)))
+                .andExpect(jsonPath("$.photos[0].url").value(photoUrl));
+
+        mockMvc.perform(get("/api/v1/properties/search").param("zipCode", "23220"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(propertyId))
+                .andExpect(jsonPath("$.content[0].photoUrl").value(photoUrl));
+
+        mockMvc.perform(post("/api/v1/properties/{id}/unpublish", propertyId)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/properties/{id}/public", propertyId))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("property_not_found"));
+    }
+
+    @Test
     void geocodedLocationStoresProviderMetadata() throws Exception {
         String token = register("owner");
         String propertyId = createDraft(token);

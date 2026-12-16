@@ -1,5 +1,7 @@
 package com.example.estateestimator.admin.service;
 
+import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -44,5 +46,26 @@ public class AdminUserService {
         users.saveAndFlush(user);
         log.info("User {} unblocked", userId);
         return AdminUserResponse.from(user);
+    }
+
+    /** Список пользователей для админки с необязательным поиском по email/имени/фамилии. */
+    @Transactional(readOnly = true)
+    public List<AdminUserResponse> list(String query) {
+        String q = query == null ? null : query.trim().toLowerCase(Locale.ROOT);
+        return users.findAllWithRoles().stream()
+                .filter(user -> q == null || q.isEmpty() || matches(user, q))
+                .map(AdminUserResponse::from)
+                .toList();
+    }
+
+    private static boolean matches(User user, String q) {
+        return contains(user.getEmail(), q)
+                || contains(user.getFirstName(), q)
+                || contains(user.getLastName(), q)
+                || contains(user.getFirstName() + " " + user.getLastName(), q);
+    }
+
+    private static boolean contains(String value, String q) {
+        return value != null && value.toLowerCase(Locale.ROOT).contains(q);
     }
 }

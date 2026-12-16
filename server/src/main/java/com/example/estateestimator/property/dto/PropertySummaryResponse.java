@@ -19,9 +19,10 @@ public record PropertySummaryResponse(
         Integer rooms,
         Integer bedrooms,
         LocalDateTime createdAt,
-        LocalDateTime updatedAt
+        LocalDateTime updatedAt,
+        String photoUrl
 ) {
-    public static PropertySummaryResponse from(Property property) {
+    public static PropertySummaryResponse from(Property property, String photoUrl) {
         return new PropertySummaryResponse(
                 property.getId(),
                 property.getTitle(),
@@ -33,6 +34,7 @@ public record PropertySummaryResponse(
                 property.getRooms(),
                 property.getBedrooms(),
                 property.getCreatedAt(),
-                property.getUpdatedAt());
+                property.getUpdatedAt(),
+                photoUrl);
     }
 }

@@ -6,17 +6,32 @@
     "description": "Заявки покупателей, автоматический диалог покупатель-владелец, история сообщений и прочтение. Все эндпоинты требуют JWT; доступ к заявке/диалогу только у его участников."
   },
   "servers": [
-    {"url": "http://localhost:8080", "description": "Локальная разработка"}
+    {
+      "url": "http://localhost:8080",
+      "description": "Локальная разработка"
+    }
   ],
   "tags": [
-    {"name": "applications", "description": "Заявки на объекты недвижимости"},
-    {"name": "chats", "description": "Диалоги и сообщения"}
+    {
+      "name": "applications",
+      "description": "Заявки на объекты недвижимости"
+    },
+    {
+      "name": "chats",
+      "description": "Диалоги и сообщения"
+    }
   ],
-  "security": [{"bearerAuth": []}],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
   "paths": {
     "/api/v1/applications": {
       "post": {
-        "tags": ["applications"],
+        "tags": [
+          "applications"
+        ],
         "summary": "Создать заявку на объект",
         "operationId": "createApplication",
         "description": "Доступно покупателю (роль buyer). Создаёт заявку в статусе new и автоматически создаёт/переиспользует диалог покупатель-владелец по объекту. Повторная активная заявка возвращает 409.",
@@ -24,7 +39,9 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {"$ref": "#/components/schemas/ApplicationCreateRequest"}
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationCreateRequest"
+              }
             }
           }
         },
@@ -33,17 +50,25 @@
             "description": "Заявка создана, диалог привязан",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/ApplicationResponse"}
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationResponse"
+                }
               }
             }
           },
-          "400": {"$ref": "#/components/responses/BadRequest"},
-          "403": {"$ref": "#/components/responses/Forbidden"},
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "409": {
             "description": "Активная заявка уже существует",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/ApiError"},
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
                 "example": {
                   "timestamp": "2026-12-16T14:00:00+05:00",
                   "status": 409,
@@ -57,7 +82,9 @@
         }
       },
       "get": {
-        "tags": ["applications"],
+        "tags": [
+          "applications"
+        ],
         "summary": "Список заявок пользователя",
         "operationId": "listApplications",
         "description": "Без role возвращает все заявки, где пользователь buyer или owner. role=buyer — только исходящие, role=owner — только входящие.",
@@ -65,7 +92,13 @@
           {
             "name": "role",
             "in": "query",
-            "schema": {"type": "string", "enum": ["buyer", "owner"]},
+            "schema": {
+              "type": "string",
+              "enum": [
+                "buyer",
+                "owner"
+              ]
+            },
             "description": "Сторона пользователя в заявке"
           }
         ],
@@ -74,67 +107,112 @@
             "description": "Список заявок",
             "content": {
               "application/json": {
-                "schema": {"type": "array", "items": {"$ref": "#/components/schemas/ApplicationResponse"}}
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ApplicationResponse"
+                  }
+                }
               }
             }
           },
-          "400": {"$ref": "#/components/responses/BadRequest"},
-          "401": {"$ref": "#/components/responses/Unauthorized"}
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
     "/api/v1/applications/{id}": {
       "get": {
-        "tags": ["applications"],
+        "tags": [
+          "applications"
+        ],
         "summary": "Подробная информация о заявке",
         "operationId": "getApplication",
-        "parameters": [{"$ref": "#/components/parameters/ApplicationId"}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ApplicationId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Заявка с объектом и chatId",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/ApplicationResponse"}
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationResponse"
+                }
               }
             }
           },
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "403": {"$ref": "#/components/responses/Forbidden"},
-          "404": {"$ref": "#/components/responses/NotFound"}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
         }
       }
     },
     "/api/v1/applications/{id}/status": {
       "get": {
-        "tags": ["applications"],
+        "tags": [
+          "applications"
+        ],
         "summary": "Актуальный статус заявки",
         "operationId": "getApplicationStatus",
-        "parameters": [{"$ref": "#/components/parameters/ApplicationId"}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ApplicationId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Статус и дата обновления",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/ApplicationStatusResponse"}
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationStatusResponse"
+                }
               }
             }
           },
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "403": {"$ref": "#/components/responses/Forbidden"},
-          "404": {"$ref": "#/components/responses/NotFound"}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
         }
       },
       "patch": {
-        "tags": ["applications"],
+        "tags": [
+          "applications"
+        ],
         "summary": "Изменить статус заявки (владелец)",
         "operationId": "updateApplicationStatus",
         "description": "Доступно только владельцу объекта. Допустимые переходы: new -> in_progress/closed/rejected; in_progress -> closed/rejected. cancelled устанавливает только покупатель.",
-        "parameters": [{"$ref": "#/components/parameters/ApplicationId"}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ApplicationId"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {"$ref": "#/components/schemas/ApplicationStatusUpdateRequest"}
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationStatusUpdateRequest"
+              }
             }
           }
         },
@@ -143,19 +221,31 @@
             "description": "Статус обновлён",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/ApplicationResponse"}
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationResponse"
+                }
               }
             }
           },
-          "400": {"$ref": "#/components/responses/BadRequest"},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "403": {"$ref": "#/components/responses/Forbidden"},
-          "404": {"$ref": "#/components/responses/NotFound"},
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
           "409": {
             "description": "Недопустимый переход статуса",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/ApiError"},
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
                 "example": {
                   "status": 409,
                   "error": "invalid_application_status",
@@ -170,28 +260,44 @@
     },
     "/api/v1/applications/{id}/cancel": {
       "post": {
-        "tags": ["applications"],
+        "tags": [
+          "applications"
+        ],
         "summary": "Отменить заявку (покупатель)",
         "operationId": "cancelApplication",
         "description": "Покупатель может отменить только заявку в статусе new или in_progress. Переводит её в cancelled.",
-        "parameters": [{"$ref": "#/components/parameters/ApplicationId"}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ApplicationId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Заявка отменена",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/ApplicationResponse"}
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationResponse"
+                }
               }
             }
           },
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "403": {"$ref": "#/components/responses/Forbidden"},
-          "404": {"$ref": "#/components/responses/NotFound"},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
           "409": {
             "description": "Заявка уже завершена",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/ApiError"}
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
               }
             }
           }
@@ -200,7 +306,9 @@
     },
     "/api/v1/chats": {
       "get": {
-        "tags": ["chats"],
+        "tags": [
+          "chats"
+        ],
         "summary": "Мои диалоги",
         "operationId": "listChats",
         "description": "Диалоги, где текущий пользователь покупатель или владелец. Возвращает последнее сообщение и число непрочитанных.",
@@ -209,52 +317,86 @@
             "description": "Список диалогов",
             "content": {
               "application/json": {
-                "schema": {"type": "array", "items": {"$ref": "#/components/schemas/ChatSummaryResponse"}}
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChatSummaryResponse"
+                  }
+                }
               }
             }
           },
-          "401": {"$ref": "#/components/responses/Unauthorized"}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
     "/api/v1/chats/{chatId}": {
       "get": {
-        "tags": ["chats"],
+        "tags": [
+          "chats"
+        ],
         "summary": "Диалог по объекту",
         "operationId": "getChat",
-        "parameters": [{"$ref": "#/components/parameters/ChatId"}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ChatId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Данные диалога и число непрочитанных",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/ChatResponse"}
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
               }
             }
           },
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "403": {"$ref": "#/components/responses/Forbidden"},
-          "404": {"$ref": "#/components/responses/NotFound"}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
         }
       }
     },
     "/api/v1/chats/{chatId}/messages": {
       "get": {
-        "tags": ["chats"],
+        "tags": [
+          "chats"
+        ],
         "summary": "История сообщений",
         "operationId": "getChatMessages",
         "description": "Сообщения по возрастанию времени создания. Доступно только участникам диалога.",
         "parameters": [
-          {"$ref": "#/components/parameters/ChatId"},
+          {
+            "$ref": "#/components/parameters/ChatId"
+          },
           {
             "name": "page",
             "in": "query",
-            "schema": {"type": "integer", "minimum": 0, "default": 0}
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
           },
           {
             "name": "size",
             "in": "query",
-            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50}
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
           }
         ],
         "responses": {
@@ -262,27 +404,45 @@
             "description": "Страница сообщений",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/MessagePageResponse"}
+                "schema": {
+                  "$ref": "#/components/schemas/MessagePageResponse"
+                }
               }
             }
           },
-          "400": {"$ref": "#/components/responses/BadRequest"},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "403": {"$ref": "#/components/responses/Forbidden"},
-          "404": {"$ref": "#/components/responses/NotFound"}
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
         }
       },
       "post": {
-        "tags": ["chats"],
+        "tags": [
+          "chats"
+        ],
         "summary": "Отправить сообщение",
         "operationId": "sendMessage",
         "description": "Отправка текстового сообщения. Сохраняется в БД с senderId, createdAt и isRead=false.",
-        "parameters": [{"$ref": "#/components/parameters/ChatId"}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ChatId"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {"$ref": "#/components/schemas/SendMessageRequest"}
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageRequest"
+              }
             }
           }
         },
@@ -291,36 +451,60 @@
             "description": "Сообщение создано",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/MessageDto"}
+                "schema": {
+                  "$ref": "#/components/schemas/MessageDto"
+                }
               }
             }
           },
-          "400": {"$ref": "#/components/responses/BadRequest"},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "403": {"$ref": "#/components/responses/Forbidden"},
-          "404": {"$ref": "#/components/responses/NotFound"}
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
         }
       }
     },
     "/api/v1/chats/{chatId}/read": {
       "post": {
-        "tags": ["chats"],
+        "tags": [
+          "chats"
+        ],
         "summary": "Отметить входящие сообщения прочитанными",
         "operationId": "markChatRead",
         "description": "Помечает все непрочитанные сообщения диалога, отправленные другим участником, как прочитанные и выставляет readAt.",
-        "parameters": [{"$ref": "#/components/parameters/ChatId"}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ChatId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Сколько сообщений отмечено",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/ReadReceiptResponse"}
+                "schema": {
+                  "$ref": "#/components/schemas/ReadReceiptResponse"
+                }
               }
             }
           },
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "403": {"$ref": "#/components/responses/Forbidden"},
-          "404": {"$ref": "#/components/responses/NotFound"}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
         }
       }
     }
@@ -338,159 +522,405 @@
         "name": "id",
         "in": "path",
         "required": true,
-        "schema": {"type": "string", "format": "uuid"}
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
       },
       "ChatId": {
         "name": "chatId",
         "in": "path",
         "required": true,
-        "schema": {"type": "string", "format": "uuid"}
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
       }
     },
     "responses": {
       "BadRequest": {
         "description": "Ошибка валидации/некорректные данные",
-        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
       },
       "Unauthorized": {
         "description": "Требуется аутентификация",
-        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
       },
       "Forbidden": {
         "description": "Доступ запрещён: пользователь не участник или не имеет роли",
-        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
       },
       "NotFound": {
         "description": "Заявка или диалог не найдены",
-        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
       }
     },
     "schemas": {
       "ApplicationCreateRequest": {
         "type": "object",
-        "required": ["propertyId", "message"],
+        "required": [
+          "propertyId",
+          "message"
+        ],
         "properties": {
-          "propertyId": {"type": "string", "format": "uuid"},
-          "message": {"type": "string", "maxLength": 5000, "example": "Hello, I am interested in this apartment."}
+          "propertyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 5000,
+            "example": "Hello, I am interested in this apartment."
+          }
         }
       },
       "ApplicationStatusUpdateRequest": {
         "type": "object",
-        "required": ["status"],
+        "required": [
+          "status"
+        ],
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["in_progress", "closed", "rejected"],
+            "enum": [
+              "in_progress",
+              "closed",
+              "rejected"
+            ],
             "example": "in_progress"
           }
         }
       },
       "ApplicationResponse": {
         "type": "object",
-        "required": ["id", "propertyId", "buyerId", "ownerId", "chatId", "message", "status", "createdAt", "updatedAt"],
+        "required": [
+          "id",
+          "propertyId",
+          "buyerId",
+          "ownerId",
+          "chatId",
+          "message",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
         "properties": {
-          "id": {"type": "string", "format": "uuid"},
-          "propertyId": {"type": "string", "format": "uuid"},
-          "propertyTitle": {"type": "string"},
-          "price": {"type": "number", "format": "double"},
-          "currency": {"type": "string"},
-          "buyerId": {"type": "string", "format": "uuid"},
-          "ownerId": {"type": "string", "format": "uuid"},
-          "chatId": {"type": "string", "format": "uuid"},
-          "message": {"type": "string"},
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "propertyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "propertyTitle": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "buyerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "chatId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "message": {
+            "type": "string"
+          },
           "status": {
             "type": "string",
-            "enum": ["new", "in_progress", "closed", "rejected", "cancelled"]
+            "enum": [
+              "new",
+              "in_progress",
+              "closed",
+              "rejected",
+              "cancelled"
+            ]
           },
-          "createdAt": {"type": "string", "format": "date-time"},
-          "updatedAt": {"type": "string", "format": "date-time"}
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       },
       "ApplicationStatusResponse": {
         "type": "object",
-        "required": ["id", "status", "updatedAt"],
+        "required": [
+          "id",
+          "status",
+          "updatedAt"
+        ],
         "properties": {
-          "id": {"type": "string", "format": "uuid"},
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
           "status": {
             "type": "string",
-            "enum": ["new", "in_progress", "closed", "rejected", "cancelled"]
+            "enum": [
+              "new",
+              "in_progress",
+              "closed",
+              "rejected",
+              "cancelled"
+            ]
           },
-          "updatedAt": {"type": "string", "format": "date-time"}
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       },
       "ChatResponse": {
         "type": "object",
         "properties": {
-          "id": {"type": "string", "format": "uuid"},
-          "propertyId": {"type": "string", "format": "uuid"},
-          "buyerId": {"type": "string", "format": "uuid"},
-          "ownerId": {"type": "string", "format": "uuid"},
-          "createdAt": {"type": "string", "format": "date-time"},
-          "unreadCount": {"type": "integer", "format": "int64"}
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "propertyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "propertyTitle": {
+            "type": "string",
+            "nullable": true,
+            "description": "Название объявления для отображения диалога"
+          },
+          "propertyPhotoUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "URL первого фото объявления"
+          },
+          "buyerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "unreadCount": {
+            "type": "integer",
+            "format": "int64"
+          }
         }
       },
       "ChatSummaryResponse": {
         "type": "object",
         "properties": {
-          "id": {"type": "string", "format": "uuid"},
-          "propertyId": {"type": "string", "format": "uuid"},
-          "buyerId": {"type": "string", "format": "uuid"},
-          "ownerId": {"type": "string", "format": "uuid"},
-          "createdAt": {"type": "string", "format": "date-time"},
-          "lastMessage": {"$ref": "#/components/schemas/MessageDto"},
-          "unreadCount": {"type": "integer", "format": "int64"}
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "propertyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "propertyTitle": {
+            "type": "string",
+            "nullable": true,
+            "description": "Название объявления для отображения диалога"
+          },
+          "propertyPhotoUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "URL первого фото объявления"
+          },
+          "buyerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastMessage": {
+            "$ref": "#/components/schemas/MessageDto"
+          },
+          "unreadCount": {
+            "type": "integer",
+            "format": "int64"
+          }
         }
       },
       "MessageDto": {
         "type": "object",
-        "required": ["id", "chatId", "senderId", "text", "isRead", "createdAt"],
+        "required": [
+          "id",
+          "chatId",
+          "senderId",
+          "text",
+          "isRead",
+          "createdAt"
+        ],
         "properties": {
-          "id": {"type": "string", "format": "uuid"},
-          "chatId": {"type": "string", "format": "uuid"},
-          "senderId": {"type": "string", "format": "uuid"},
-          "text": {"type": "string"},
-          "isRead": {"type": "boolean"},
-          "readAt": {"type": "string", "format": "date-time", "nullable": true},
-          "createdAt": {"type": "string", "format": "date-time"}
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "chatId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "senderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string"
+          },
+          "isRead": {
+            "type": "boolean"
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       },
       "MessagePageResponse": {
         "type": "object",
         "properties": {
-          "content": {"type": "array", "items": {"$ref": "#/components/schemas/MessageDto"}},
-          "page": {"type": "integer"},
-          "size": {"type": "integer"},
-          "totalElements": {"type": "integer", "format": "int64"},
-          "totalPages": {"type": "integer"},
-          "first": {"type": "boolean"},
-          "last": {"type": "boolean"}
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageDto"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          }
         }
       },
       "SendMessageRequest": {
         "type": "object",
-        "required": ["text"],
+        "required": [
+          "text"
+        ],
         "properties": {
-          "text": {"type": "string", "maxLength": 5000, "example": "Hello from buyer"}
+          "text": {
+            "type": "string",
+            "maxLength": 5000,
+            "example": "Hello from buyer"
+          }
         }
       },
       "ReadReceiptResponse": {
         "type": "object",
         "properties": {
-          "chatId": {"type": "string", "format": "uuid"},
-          "markedCount": {"type": "integer"},
-          "readAt": {"type": "string", "format": "date-time"}
+          "chatId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "markedCount": {
+            "type": "integer"
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       },
       "ApiError": {
         "type": "object",
-        "required": ["timestamp", "status", "error", "message", "path", "traceId"],
+        "required": [
+          "timestamp",
+          "status",
+          "error",
+          "message",
+          "path",
+          "traceId"
+        ],
         "properties": {
-          "timestamp": {"type": "string", "format": "date-time"},
-          "status": {"type": "integer"},
-          "error": {"type": "string"},
-          "message": {"type": "string"},
-          "path": {"type": "string"},
-          "traceId": {"type": "string", "description": "UUID трассировки; также в заголовке X-Trace-Id"}
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string",
+            "description": "UUID трассировки; также в заголовке X-Trace-Id"
+          }
         }
       }
     }

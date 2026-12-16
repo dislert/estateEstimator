@@ -22,6 +22,10 @@ import com.example.estateestimator.chat.exception.ChatNotFoundException;
 import com.example.estateestimator.chat.exception.InvalidChatRequestException;
 import com.example.estateestimator.chat.repository.ChatRepository;
 import com.example.estateestimator.chat.repository.MessageRepository;
+import com.example.estateestimator.property.entity.Property;
+import com.example.estateestimator.property.entity.PropertyPhoto;
+import com.example.estateestimator.property.repository.PropertyPhotoRepository;
+import com.example.estateestimator.property.repository.PropertyRepository;
 
 @Service
 public class ChatService {
@@ -30,10 +34,15 @@ public class ChatService {
 
     private final ChatRepository chats;
     private final MessageRepository messages;
+    private final PropertyRepository properties;
+    private final PropertyPhotoRepository photos;
 
-    public ChatService(ChatRepository chats, MessageRepository messages) {
+    public ChatService(ChatRepository chats, MessageRepository messages,
+                       PropertyRepository properties, PropertyPhotoRepository photos) {
         this.chats = chats;
         this.messages = messages;
+        this.properties = properties;
+        this.photos = photos;
     }
 
     @Transactional(readOnly = true)
@@ -51,9 +60,12 @@ public class ChatService {
     @Transactional(readOnly = true)
     public ChatResponse get(UUID chatId, UUID userId) {
         Chat chat = requireParticipant(chatId, userId);
+        PropertyInfo property = propertyInfo(chat.getPropertyId());
         return new ChatResponse(
                 chat.getId(),
                 chat.getPropertyId(),
+                property.title(),
+                property.photoUrl(),
                 chat.getBuyerId(),
                 chat.getOwnerId(),
                 chat.getCreatedAt(),
@@ -101,15 +113,32 @@ public class ChatService {
                 .map(MessageDto::from)
                 .orElse(null);
         long unread = messages.countUnread(chat.getId(), userId);
+        PropertyInfo property = propertyInfo(chat.getPropertyId());
         return new ChatSummaryResponse(
                 chat.getId(),
                 chat.getPropertyId(),
+                property.title(),
+                property.photoUrl(),
                 chat.getBuyerId(),
                 chat.getOwnerId(),
                 chat.getCreatedAt(),
                 lastMessage,
                 unread);
     }
+
+    private PropertyInfo propertyInfo(UUID propertyId) {
+        Property property = properties.findById(propertyId).orElse(null);
+        if (property == null) {
+            return new PropertyInfo(null, null);
+        }
+        String photoUrl = photos.findByPropertyIdOrderBySortOrderAscCreatedAtAsc(propertyId).stream()
+                .findFirst()
+                .map(PropertyPhoto::getFileUrl)
+                .orElse(null);
+        return new PropertyInfo(property.getTitle(), photoUrl);
+    }
+
+    private record PropertyInfo(String title, String photoUrl) {}
 
     private static void validatePage(int page, int size) {
         if (page < 0) {

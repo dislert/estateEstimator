@@ -150,6 +150,7 @@ class ApplicationChatIntegrationTest {
         mockMvc.perform(get("/api/v1/chats/{id}", chatId)
                         .header("Authorization", "Bearer " + owner))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.propertyTitle").value("Application test property"))
                 .andExpect(jsonPath("$.unreadCount").value(1));
 
         mockMvc.perform(post("/api/v1/chats/{id}/read", chatId)
@@ -182,6 +183,7 @@ class ApplicationChatIntegrationTest {
                         .header("Authorization", "Bearer " + buyer))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(chatId))
+                .andExpect(jsonPath("$[0].propertyTitle").value("Application test property"))
                 .andExpect(jsonPath("$[0].unreadCount").value(1))
                 .andExpect(jsonPath("$[0].lastMessage.text").value("Reply from owner"));
 

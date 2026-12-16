@@ -6,70 +6,236 @@
     "description": "Блокировка пользователей, административное снятие объявлений и импорт HUD CSV. Все эндпоинты требуют JWT с ролью admin."
   },
   "servers": [
-    {"url": "http://localhost:8080", "description": "Локальная разработка"}
+    {
+      "url": "http://localhost:8080",
+      "description": "Локальная разработка"
+    }
   ],
   "tags": [
-    {"name": "admin", "description": "Только для роли admin"}
+    {
+      "name": "admin",
+      "description": "Только для роли admin"
+    }
   ],
-  "security": [{"bearerAuth": []}],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
   "paths": {
+    "/api/v1/admin/users": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Список пользователей",
+        "operationId": "listAdminUsers",
+        "description": "Список пользователей для админки, новые сверху. q ищет без учёта регистра по email, имени и фамилии.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Пользователи",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminUserResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/properties": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Список объявлений для модерации",
+        "operationId": "listAdminProperties",
+        "description": "Объявления всех статусов, новые обновления сверху. q ищет по названию, городу, ZIP и email владельца; status фильтрует draft/published/archived.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "published",
+                "archived"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Объявления",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminPropertyResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
     "/api/v1/admin/users/{id}/block": {
       "post": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "Заблокировать пользователя",
         "operationId": "blockUser",
         "description": "Блокирует пользователя. Заблокированный пользователь не может войти, а его ранее выданные JWT перестают проходить аутентификацию. Заблокировать самого себя нельзя.",
-        "parameters": [{"$ref": "#/components/parameters/UserId"}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Пользователь заблокирован",
-            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AdminUserResponse"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
           },
-          "400": {"$ref": "#/components/responses/BadRequest"},
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "403": {"$ref": "#/components/responses/Forbidden"},
-          "404": {"$ref": "#/components/responses/NotFound"}
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
         }
       }
     },
     "/api/v1/admin/users/{id}/unblock": {
       "post": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "Разблокировать пользователя",
         "operationId": "unblockUser",
-        "parameters": [{"$ref": "#/components/parameters/UserId"}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Пользователь разблокирован",
-            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AdminUserResponse"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
           },
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "403": {"$ref": "#/components/responses/Forbidden"},
-          "404": {"$ref": "#/components/responses/NotFound"}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
         }
       }
     },
     "/api/v1/admin/properties/{id}/unpublish": {
       "post": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "Снять объявление с публикации",
         "operationId": "adminUnpublishProperty",
         "description": "Переводит объявление в статус archived. Снятое объявление исключается из поиска и каталога.",
-        "parameters": [{"$ref": "#/components/parameters/PropertyId"}],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PropertyId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Объявление снято",
-            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PropertyResponse"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyResponse"
+                }
+              }
+            }
           },
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "403": {"$ref": "#/components/responses/Forbidden"},
-          "404": {"$ref": "#/components/responses/NotFound"}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
         }
       }
     },
     "/api/v1/admin/hud/import": {
       "post": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "Импортировать HUD CSV",
         "operationId": "importHudCsv",
         "description": "Загружает CSV HUD FMR. Ожидаемые заголовки: zip_code, bedrooms, median_rent, fiscal_year (поддерживаются алиасы zip/zipcode, br, fmr/rent, year/fy). Файл сначала полностью валидируется; при любой ошибке ничего не сохраняется. Успешные строки вставляются или обновляются по ключу (zip_code, bedrooms, fiscal_year) без дубликатов.",
@@ -79,9 +245,14 @@
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "required": ["file"],
+                "required": [
+                  "file"
+                ],
                 "properties": {
-                  "file": {"type": "string", "format": "binary"}
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
                 }
               }
             }
@@ -90,29 +261,49 @@
         "responses": {
           "200": {
             "description": "Импорт выполнен",
-            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HudImportResponse"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HudImportResponse"
+                }
+              }
+            }
           },
           "400": {
             "description": "Ошибка разбора или валидации CSV; fieldErrors содержит ошибки по строкам",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/ApiError"},
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
                 "example": {
                   "status": 400,
                   "error": "invalid_hud_csv",
                   "message": "HUD CSV contains validation errors",
                   "path": "/api/v1/admin/hud/import",
                   "traceId": "265e3503-a8ea-45ef-a490-aad819f52613",
-                  "fieldErrors": {"row 3": "median_rent must be positive"}
+                  "fieldErrors": {
+                    "row 3": "median_rent must be positive"
+                  }
                 }
               }
             }
           },
-          "401": {"$ref": "#/components/responses/Unauthorized"},
-          "403": {"$ref": "#/components/responses/Forbidden"},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "500": {
             "description": "Ошибка сохранения HUD-данных",
-            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         }
       }
@@ -120,84 +311,302 @@
   },
   "components": {
     "securitySchemes": {
-      "bearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
     },
     "parameters": {
       "UserId": {
-        "name": "id", "in": "path", "required": true,
-        "schema": {"type": "string", "format": "uuid"}
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
       },
       "PropertyId": {
-        "name": "id", "in": "path", "required": true,
-        "schema": {"type": "string", "format": "uuid"}
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
       }
     },
     "responses": {
       "BadRequest": {
         "description": "Некорректная операция или данные",
-        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
       },
       "Unauthorized": {
         "description": "Требуется аутентификация",
-        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
       },
       "Forbidden": {
         "description": "Требуется роль admin",
-        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
       },
       "NotFound": {
         "description": "Пользователь или объявление не найдены",
-        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
       }
     },
     "schemas": {
       "AdminUserResponse": {
         "type": "object",
-        "required": ["id", "email", "firstName", "lastName", "roles", "blocked", "createdAt"],
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName",
+          "roles",
+          "blocked",
+          "createdAt"
+        ],
         "properties": {
-          "id": {"type": "string", "format": "uuid"},
-          "email": {"type": "string"},
-          "firstName": {"type": "string"},
-          "lastName": {"type": "string"},
-          "roles": {"type": "array", "items": {"type": "string"}},
-          "blocked": {"type": "boolean"},
-          "createdAt": {"type": "string", "format": "date-time"}
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "blocked": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       },
       "HudImportResponse": {
         "type": "object",
-        "required": ["processed", "inserted", "updated", "sourceCode", "fiscalYears", "loadedAt"],
+        "required": [
+          "processed",
+          "inserted",
+          "updated",
+          "sourceCode",
+          "fiscalYears",
+          "loadedAt"
+        ],
         "properties": {
-          "processed": {"type": "integer"},
-          "inserted": {"type": "integer"},
-          "updated": {"type": "integer"},
-          "sourceCode": {"type": "string", "example": "HUD_FMR"},
-          "fiscalYears": {"type": "array", "items": {"type": "integer"}},
-          "loadedAt": {"type": "string", "format": "date-time"}
+          "processed": {
+            "type": "integer"
+          },
+          "inserted": {
+            "type": "integer"
+          },
+          "updated": {
+            "type": "integer"
+          },
+          "sourceCode": {
+            "type": "string",
+            "example": "HUD_FMR"
+          },
+          "fiscalYears": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "loadedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       },
       "PropertyResponse": {
         "type": "object",
         "properties": {
-          "id": {"type": "string", "format": "uuid"},
-          "ownerId": {"type": "string", "format": "uuid"},
-          "title": {"type": "string"},
-          "status": {"type": "string", "enum": ["draft", "published", "archived"]},
-          "price": {"type": "number"},
-          "currency": {"type": "string"}
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "archived"
+            ]
+          },
+          "price": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          }
         }
       },
       "ApiError": {
         "type": "object",
-        "required": ["timestamp", "status", "error", "message", "path", "traceId"],
+        "required": [
+          "timestamp",
+          "status",
+          "error",
+          "message",
+          "path",
+          "traceId"
+        ],
         "properties": {
-          "timestamp": {"type": "string", "format": "date-time"},
-          "status": {"type": "integer"},
-          "error": {"type": "string"},
-          "message": {"type": "string"},
-          "path": {"type": "string"},
-          "traceId": {"type": "string", "description": "UUID трассировки; также в заголовке X-Trace-Id"},
-          "fieldErrors": {"type": "object", "additionalProperties": {"type": "string"}}
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string",
+            "description": "UUID трассировки; также в заголовке X-Trace-Id"
+          },
+          "fieldErrors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "AdminPropertyResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "status",
+          "price",
+          "currency",
+          "propertyType",
+          "area",
+          "rooms",
+          "bedrooms",
+          "ownerId",
+          "ownerEmail",
+          "city",
+          "zipCode",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "archived"
+            ]
+          },
+          "price": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "propertyType": {
+            "type": "string",
+            "enum": [
+              "apartment",
+              "house"
+            ]
+          },
+          "area": {
+            "type": "number"
+          },
+          "rooms": {
+            "type": "integer"
+          },
+          "bedrooms": {
+            "type": "integer"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownerEmail": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "zipCode": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       }
     }

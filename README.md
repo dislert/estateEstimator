@@ -14,6 +14,18 @@ Backend на Spring Boot 4 (Java 21), PostgreSQL + PostGIS, MinIO/S3, Flyway, JW
 - `docs/` — OpenAPI-спецификации и Swagger UI.
 - `infra/` — init-скрипты PostGIS (MinIO init-скрипт лежит в `infra/minio`).
 
+## Что реализовано в серверной части
+
+- Поиск `GET /api/v1/properties/search`: фильтры, пагинация, сортировки, гео-радиус; в каждой карточке есть `photoUrl` первого фото.
+- Публичная карточка `GET /api/v1/properties/{id}/public`: полное описание, локация и фото, но только для статуса `published` (иначе `404 property_not_found`).
+- Кабинет владельца `GET /api/v1/properties/mine`: список со статусами и `photoUrl`; создание/автосохранение/публикация/фото — существующие owner-эндпоинты.
+- Админка:
+  - `GET /api/v1/admin/users?q=` — поиск пользователей по email/имени/фамилии;
+  - `GET /api/v1/admin/properties?q=&status=` — поиск объявлений по названию/городу/ZIP/email владельца и фильтр статуса;
+  - действия block/unblock/unpublish и импорт HUD CSV.
+- Заявки и чаты: списки и диалоги содержат `propertyTitle` и `propertyPhotoUrl`, не требуя дополнительных запросов по ID.
+- Ошибки: единый `ApiError` с `traceId` и заголовком `X-Trace-Id`.
+
 ## Требования
 
 - Для запуска через Docker: Docker Engine 24+ и Docker Compose v2.
@@ -242,30 +254,3 @@ curl -X POST http://localhost:8080/api/v1/admin/hud/import \
 Статические копии для раздачи приложением лежат в `server/src/main/resources/static/docs/`.
 При изменении спецификаций обновляйте копии в обоих местах.
 
-## Полезные команды
-
-```bash
-# логи приложения
-docker compose logs -f ee_app
-
-# перезапуск только приложения
-docker compose restart ee_app
-
-# резервная копия БД
-docker compose exec -T ee_db pg_dump -U estimator estimator > estimator-backup.sql
-
-# консоль PostgreSQL
-docker compose exec ee_db psql -U estimator -d estimator
-```
-
-## Частые проблемы
-
-- **Фото не открываются с другой машины** — проверьте `S3_PUBLIC_URL`: он должен
-  указывать на внешний адрес стенда, а не `localhost`.
-- **Приложение не стартует с ошибкой JWT secret** — `JWT_SECRET` короче 32 байт.
-- **Ошибка Flyway при старте** — проверьте подключение к БД и совместимость миграций;
-  не откатывайте volume с уже применёнными миграциями вручную.
-- **Геокодирование отвечает 502/504** — проверьте доступ стенда к `PHOTON_BASE_URL`
-  и таймауты `PHOTON_*`.
-- **Конфликт портов** — измените `APP_PORT`, `POSTGRES_PORT`, `MINIO_PORT`,
-  `MINIO_CONSOLE_PORT` в `.env`.

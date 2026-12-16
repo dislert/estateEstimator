@@ -14,13 +14,15 @@
   "tags": [
     {
       "name": "search",
-      "description": "Поиск объявлений без авторизации"
+      "description": "Поиск и публичная карточка объявления без авторизации"
     }
   ],
   "paths": {
     "/api/v1/properties/search": {
       "get": {
-        "tags": ["search"],
+        "tags": [
+          "search"
+        ],
         "summary": "Поиск опубликованных объявлений",
         "operationId": "searchProperties",
         "description": "Возвращает только объявления со статусом published. Все параметры необязательны. Для distance_asc обязательны latitude, longitude и radiusKm.",
@@ -28,115 +30,193 @@
           {
             "name": "country",
             "in": "query",
-            "schema": {"type": "string", "enum": ["US", "GB", "FR"]},
+            "schema": {
+              "type": "string",
+              "enum": [
+                "US",
+                "GB",
+                "FR"
+              ]
+            },
             "description": "Код страны"
           },
           {
             "name": "region",
             "in": "query",
-            "schema": {"type": "string"},
+            "schema": {
+              "type": "string"
+            },
             "description": "Регион/штат, сравнение без учёта регистра"
           },
           {
             "name": "city",
             "in": "query",
-            "schema": {"type": "string"},
+            "schema": {
+              "type": "string"
+            },
             "description": "Город, частичное совпадение без учёта регистра"
           },
           {
             "name": "zipCode",
             "in": "query",
-            "schema": {"type": "string"},
+            "schema": {
+              "type": "string"
+            },
             "description": "Почтовый индекс, точное совпадение"
           },
           {
             "name": "propertyType",
             "in": "query",
-            "schema": {"type": "string", "enum": ["apartment", "house"]},
+            "schema": {
+              "type": "string",
+              "enum": [
+                "apartment",
+                "house"
+              ]
+            },
             "description": "Тип недвижимости"
           },
           {
             "name": "currency",
             "in": "query",
-            "schema": {"type": "string", "enum": ["USD", "EUR", "GBP"]},
+            "schema": {
+              "type": "string",
+              "enum": [
+                "USD",
+                "EUR",
+                "GBP"
+              ]
+            },
             "description": "Валюта price-фильтров. Если цена задана без currency, применяется USD"
           },
           {
             "name": "minPrice",
             "in": "query",
-            "schema": {"type": "number", "format": "double", "minimum": 0},
+            "schema": {
+              "type": "number",
+              "format": "double",
+              "minimum": 0
+            },
             "description": "Минимальная цена"
           },
           {
             "name": "maxPrice",
             "in": "query",
-            "schema": {"type": "number", "format": "double", "minimum": 0},
+            "schema": {
+              "type": "number",
+              "format": "double",
+              "minimum": 0
+            },
             "description": "Максимальная цена"
           },
           {
             "name": "minArea",
             "in": "query",
-            "schema": {"type": "number", "format": "double", "minimum": 0},
+            "schema": {
+              "type": "number",
+              "format": "double",
+              "minimum": 0
+            },
             "description": "Минимальная площадь, м²"
           },
           {
             "name": "maxArea",
             "in": "query",
-            "schema": {"type": "number", "format": "double", "minimum": 0},
+            "schema": {
+              "type": "number",
+              "format": "double",
+              "minimum": 0
+            },
             "description": "Максимальная площадь, м²"
           },
           {
             "name": "minRooms",
             "in": "query",
-            "schema": {"type": "integer", "minimum": 0},
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
             "description": "Минимальное количество комнат"
           },
           {
             "name": "maxRooms",
             "in": "query",
-            "schema": {"type": "integer", "minimum": 0},
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
             "description": "Максимальное количество комнат"
           },
           {
             "name": "minBedrooms",
             "in": "query",
-            "schema": {"type": "integer", "minimum": 0},
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
             "description": "Минимальное количество спален"
           },
           {
             "name": "maxBedrooms",
             "in": "query",
-            "schema": {"type": "integer", "minimum": 0},
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
             "description": "Максимальное количество спален"
           },
           {
             "name": "latitude",
             "in": "query",
-            "schema": {"type": "number", "format": "double", "minimum": -90, "maximum": 90},
+            "schema": {
+              "type": "number",
+              "format": "double",
+              "minimum": -90,
+              "maximum": 90
+            },
             "description": "Широта центра геофильтра"
           },
           {
             "name": "longitude",
             "in": "query",
-            "schema": {"type": "number", "format": "double", "minimum": -180, "maximum": 180},
+            "schema": {
+              "type": "number",
+              "format": "double",
+              "minimum": -180,
+              "maximum": 180
+            },
             "description": "Долгота центра геофильтра"
           },
           {
             "name": "radiusKm",
             "in": "query",
-            "schema": {"type": "number", "format": "double", "minimum": 0, "maximum": 5000},
+            "schema": {
+              "type": "number",
+              "format": "double",
+              "minimum": 0,
+              "maximum": 5000
+            },
             "description": "Радиус поиска в километрах; используется вместе с latitude и longitude"
           },
           {
             "name": "page",
             "in": "query",
-            "schema": {"type": "integer", "minimum": 0, "default": 0},
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
             "description": "Номер страницы, начиная с 0"
           },
           {
             "name": "size",
             "in": "query",
-            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
             "description": "Размер страницы"
           },
           {
@@ -165,16 +245,18 @@
             "description": "Постраничная выдача",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/PropertyPage"},
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyPage"
+                },
                 "example": {
                   "content": [
                     {
                       "id": "7f1c2a3e-9b4d-4c5a-8e6f-1a2b3c4d5e6f",
                       "title": "Cozy 2BR Apartment in Richmond",
-                      "price": 250000.00,
+                      "price": 250000.0,
                       "currency": "USD",
                       "propertyType": "apartment",
-                      "area": 85.00,
+                      "area": 85.0,
                       "rooms": 4,
                       "bedrooms": 2,
                       "country": "US",
@@ -201,7 +283,9 @@
             "description": "Некорректные параметры поиска",
             "content": {
               "application/json": {
-                "schema": {"$ref": "#/components/schemas/ApiError"},
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
                 "example": {
                   "timestamp": "2026-12-08T21:00:00+05:00",
                   "status": 400,
@@ -214,66 +298,397 @@
           }
         }
       }
+    },
+    "/api/v1/properties/{id}/public": {
+      "get": {
+        "tags": [
+          "search"
+        ],
+        "summary": "Публичная карточка опубликованного объявления",
+        "operationId": "getPublicProperty",
+        "description": "Возвращает полное объявление (описание, локация, фото) только в статусе published. Черновики и архивные объявления возвращают 404.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Опубликованное объявление",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPropertyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный UUID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Объявление не найдено или не опубликовано",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
       "PropertyPage": {
         "type": "object",
-        "required": ["content", "page", "size", "totalElements", "totalPages", "first", "last"],
+        "required": [
+          "content",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages",
+          "first",
+          "last"
+        ],
         "properties": {
           "content": {
             "type": "array",
-            "items": {"$ref": "#/components/schemas/PropertySearchItem"}
+            "items": {
+              "$ref": "#/components/schemas/PropertySearchItem"
+            }
           },
-          "page": {"type": "integer", "minimum": 0, "example": 0},
-          "size": {"type": "integer", "minimum": 1, "example": 20},
-          "totalElements": {"type": "integer", "format": "int64", "example": 1},
-          "totalPages": {"type": "integer", "minimum": 0, "example": 1},
-          "first": {"type": "boolean", "example": true},
-          "last": {"type": "boolean", "example": true}
+          "page": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 20
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1
+          },
+          "first": {
+            "type": "boolean",
+            "example": true
+          },
+          "last": {
+            "type": "boolean",
+            "example": true
+          }
         }
       },
       "PropertySearchItem": {
         "type": "object",
         "required": [
-          "id", "title", "price", "currency", "propertyType", "area", "rooms", "bedrooms",
-          "country", "region", "city", "zipCode", "latitude", "longitude", "createdAt"
+          "id",
+          "title",
+          "price",
+          "currency",
+          "propertyType",
+          "area",
+          "rooms",
+          "bedrooms",
+          "country",
+          "region",
+          "city",
+          "zipCode",
+          "latitude",
+          "longitude",
+          "createdAt"
         ],
         "properties": {
-          "id": {"type": "string", "format": "uuid"},
-          "title": {"type": "string"},
-          "price": {"type": "number", "format": "double"},
-          "currency": {"type": "string", "enum": ["USD", "EUR", "GBP"]},
-          "propertyType": {"type": "string", "enum": ["apartment", "house"]},
-          "area": {"type": "number", "format": "double"},
-          "rooms": {"type": "integer"},
-          "bedrooms": {"type": "integer", "minimum": 1, "maximum": 4},
-          "country": {"type": "string"},
-          "region": {"type": "string", "nullable": true},
-          "city": {"type": "string"},
-          "zipCode": {"type": "string"},
-          "latitude": {"type": "number", "format": "double"},
-          "longitude": {"type": "number", "format": "double"},
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "GBP"
+            ]
+          },
+          "propertyType": {
+            "type": "string",
+            "enum": [
+              "apartment",
+              "house"
+            ]
+          },
+          "area": {
+            "type": "number",
+            "format": "double"
+          },
+          "rooms": {
+            "type": "integer"
+          },
+          "bedrooms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "country": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string"
+          },
+          "zipCode": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
           "distanceMeters": {
             "type": "number",
             "format": "double",
             "nullable": true,
             "description": "Расстояние до центра геофильтра; null без геофильтра"
           },
-          "createdAt": {"type": "string", "format": "date-time"}
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "photoUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "URL первого фото объявления (sort_order, created_at); null если фото нет"
+          }
         }
       },
       "ApiError": {
         "type": "object",
-        "required": ["timestamp", "status", "error", "message", "path", "traceId"],
+        "required": [
+          "timestamp",
+          "status",
+          "error",
+          "message",
+          "path",
+          "traceId"
+        ],
         "properties": {
-          "timestamp": {"type": "string", "format": "date-time"},
-          "status": {"type": "integer"},
-          "error": {"type": "string"},
-          "message": {"type": "string"},
-          "path": {"type": "string"},
-          "traceId": {"type": "string", "description": "UUID трассировки; также в заголовке X-Trace-Id"}
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string",
+            "description": "UUID трассировки; также в заголовке X-Trace-Id"
+          }
+        }
+      },
+      "LocationResponse": {
+        "type": "object",
+        "properties": {
+          "zipCode": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string",
+            "nullable": true
+          },
+          "houseNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "manuallyEntered": {
+            "type": "boolean"
+          },
+          "normalizedAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "district": {
+            "type": "string",
+            "nullable": true
+          },
+          "geocodingSource": {
+            "type": "string",
+            "nullable": true
+          },
+          "geocodedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "PhotoResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PublicPropertyResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "ownerId",
+          "title",
+          "price",
+          "currency",
+          "propertyType",
+          "area",
+          "rooms",
+          "bedrooms",
+          "status",
+          "location",
+          "photos",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "price": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "GBP"
+            ]
+          },
+          "propertyType": {
+            "type": "string",
+            "enum": [
+              "apartment",
+              "house"
+            ]
+          },
+          "area": {
+            "type": "number"
+          },
+          "rooms": {
+            "type": "integer"
+          },
+          "bedrooms": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "archived"
+            ]
+          },
+          "location": {
+            "$ref": "#/components/schemas/LocationResponse"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhotoResponse"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       }
     }

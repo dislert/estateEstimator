@@ -1,19 +1,23 @@
 package com.example.estateestimator.admin.controller;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.estateestimator.admin.dto.AdminPropertyResponse;
 import com.example.estateestimator.admin.dto.AdminUserResponse;
 import com.example.estateestimator.admin.dto.HudImportResponse;
 import com.example.estateestimator.admin.service.AdminPropertyService;
@@ -38,6 +42,18 @@ public class AdminController {
         this.userService = userService;
         this.propertyService = propertyService;
         this.hudImportService = hudImportService;
+    }
+
+    @GetMapping("/users")
+    public List<AdminUserResponse> listUsers(@RequestParam(required = false) String q) {
+        return userService.list(q);
+    }
+
+    @GetMapping("/properties")
+    public List<AdminPropertyResponse> listProperties(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String status) {
+        return propertyService.list(q, status);
     }
 
     @PostMapping("/users/{id}/block")

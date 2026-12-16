@@ -1,5 +1,6 @@
 package com.example.estateestimator.user.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,6 +17,10 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @EntityGraph(attributePaths = "roles")
     @Query("select distinct u from User u where u.id = :id")
     Optional<User> findByIdWithRoles(@Param("id") UUID id);
+
+    @EntityGraph(attributePaths = "roles")
+    @Query("select distinct u from User u order by u.createdAt desc, u.id asc")
+    List<User> findAllWithRoles();
 
     boolean existsByIdAndBlockedFalse(UUID id);
 }

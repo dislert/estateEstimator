@@ -21,5 +21,6 @@ public record PropertySearchItem(
         BigDecimal latitude,
         BigDecimal longitude,
         Double distanceMeters,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        String photoUrl
 ) {}
