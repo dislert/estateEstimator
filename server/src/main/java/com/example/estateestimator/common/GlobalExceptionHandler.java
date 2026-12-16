@@ -50,7 +50,7 @@ public class GlobalExceptionHandler {
             fieldErrors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
         }
         return new ApiError(java.time.OffsetDateTime.now(), HttpStatus.BAD_REQUEST.value(), "validation_error",
-                "Ошибка валидации запроса", request.getRequestURI(), fieldErrors);
+                "Ошибка валидации запроса", request.getRequestURI(), TraceContext.current(), fieldErrors);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

@@ -70,6 +70,8 @@ class AuthRateLimitTest {
         mockMvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(loginBody))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists("Retry-After"))
-                .andExpect(jsonPath("$.error").value("too_many_requests"));
+                .andExpect(header().exists("X-Trace-Id"))
+                .andExpect(jsonPath("$.error").value("too_many_requests"))
+                .andExpect(jsonPath("$.traceId").isString());
     }
 }

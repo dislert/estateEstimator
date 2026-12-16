@@ -337,7 +337,7 @@ components:
 
     ApiError:
       type: object
-      required: [timestamp, status, error, message, path]
+      required: [timestamp, status, error, message, path, traceId]
       properties:
         timestamp:
           type: string
@@ -356,6 +356,10 @@ components:
           description: Человекочитаемое описание (ru)
         path:
           type: string
+        traceId:
+          type: string
+          description: UUID трассировки запроса; также возвращается в заголовке X-Trace-Id
+          example: 4f4f7a4a-1b2c-4d5e-8f90-123456789abc
         fieldErrors:
           type: object
           description: Присутствует только при error=validation_error

@@ -15,7 +15,7 @@ public class RateLimitConfig {
     FilterRegistrationBean<RateLimitFilter> rateLimitFilter(RateLimitProperties props, ObjectMapper objectMapper) {
         FilterRegistrationBean<RateLimitFilter> registration =
                 new FilterRegistrationBean<>(new RateLimitFilter(props, objectMapper));
-        registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 1);
         registration.addUrlPatterns("/api/v1/auth/*");
         return registration;
     }

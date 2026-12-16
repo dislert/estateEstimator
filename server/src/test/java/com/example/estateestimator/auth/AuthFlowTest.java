@@ -1,8 +1,12 @@
 package com.example.estateestimator.auth;
 
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -218,6 +222,25 @@ class AuthFlowTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.roles", containsInAnyOrder("buyer", "owner", "admin")));
+    }
+
+    @Test
+    void errorResponseHasUniqueTraceIdInHeaderAndBody() throws Exception {
+        MvcResult first = mockMvc.perform(get("/api/v1/users/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().exists("X-Trace-Id"))
+                .andExpect(jsonPath("$.traceId").isString())
+                .andReturn();
+
+        String headerTraceId = first.getResponse().getHeader("X-Trace-Id");
+        assertNotNull(headerTraceId);
+        JsonNode body = objectMapper.readTree(first.getResponse().getContentAsString());
+        assertEquals(headerTraceId, body.get("traceId").asText());
+
+        MvcResult second = mockMvc.perform(get("/api/v1/users/me"))
+                .andExpect(status().isUnauthorized())
+                .andReturn();
+        assertNotEquals(headerTraceId, second.getResponse().getHeader("X-Trace-Id"));
     }
 
     @Test

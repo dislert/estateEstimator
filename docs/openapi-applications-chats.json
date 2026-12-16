@@ -483,13 +483,14 @@
       },
       "ApiError": {
         "type": "object",
-        "required": ["timestamp", "status", "error", "message", "path"],
+        "required": ["timestamp", "status", "error", "message", "path", "traceId"],
         "properties": {
           "timestamp": {"type": "string", "format": "date-time"},
           "status": {"type": "integer"},
           "error": {"type": "string"},
           "message": {"type": "string"},
-          "path": {"type": "string"}
+          "path": {"type": "string"},
+          "traceId": {"type": "string", "description": "UUID трассировки; также в заголовке X-Trace-Id"}
         }
       }
     }
