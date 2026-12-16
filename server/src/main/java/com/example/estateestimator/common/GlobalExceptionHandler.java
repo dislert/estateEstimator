@@ -16,7 +16,15 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import com.example.estateestimator.analytics.exception.InvalidAnalyticsQueryException;
+import com.example.estateestimator.application.exception.ActiveApplicationExistsException;
+import com.example.estateestimator.application.exception.ApplicationAccessDeniedException;
+import com.example.estateestimator.application.exception.ApplicationNotFoundException;
+import com.example.estateestimator.application.exception.InvalidApplicationException;
+import com.example.estateestimator.application.exception.InvalidApplicationStatusException;
 import com.example.estateestimator.auth.exception.EmailAlreadyUsedException;
+import com.example.estateestimator.chat.exception.ChatAccessDeniedException;
+import com.example.estateestimator.chat.exception.ChatNotFoundException;
+import com.example.estateestimator.chat.exception.InvalidChatRequestException;
 import com.example.estateestimator.geo.exception.GeocodeNotFoundException;
 import com.example.estateestimator.geo.exception.GeocodingProviderException;
 import com.example.estateestimator.geo.exception.GeocodingTimeoutException;
@@ -169,6 +177,62 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     ApiError invalidAnalyticsQuery(InvalidAnalyticsQueryException ex, HttpServletRequest request) {
         return ApiError.of(HttpStatus.BAD_REQUEST.value(), "invalid_analytics_query",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(ApplicationNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    ApiError applicationNotFound(ApplicationNotFoundException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.NOT_FOUND.value(), "application_not_found",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(ChatNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    ApiError chatNotFound(ChatNotFoundException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.NOT_FOUND.value(), "chat_not_found",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(ApplicationAccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    ApiError applicationAccessDenied(ApplicationAccessDeniedException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.FORBIDDEN.value(), "application_access_denied",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(ChatAccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    ApiError chatAccessDenied(ChatAccessDeniedException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.FORBIDDEN.value(), "chat_access_denied",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(ActiveApplicationExistsException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    ApiError activeApplicationExists(ActiveApplicationExistsException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.CONFLICT.value(), "active_application_exists",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(InvalidApplicationStatusException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    ApiError invalidApplicationStatus(InvalidApplicationStatusException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.CONFLICT.value(), "invalid_application_status",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(InvalidApplicationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ApiError invalidApplication(InvalidApplicationException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.BAD_REQUEST.value(), "invalid_application",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(InvalidChatRequestException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ApiError invalidChatRequest(InvalidChatRequestException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.BAD_REQUEST.value(), "invalid_chat_request",
                 ex.getMessage(), request.getRequestURI());
     }
 }
