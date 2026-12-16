@@ -1,10 +1,5 @@
+# Контекст сборки Docker — только server/
 target/
 .idea/
 *.iml
-*.log
-.env
-.git/
-.mvn/
-mvnw
-mvnw.cmd
 HELP.md

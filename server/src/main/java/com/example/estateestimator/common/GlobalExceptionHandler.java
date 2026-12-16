@@ -5,15 +5,26 @@ import java.util.Map;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.example.estateestimator.admin.exception.HudImportException;
 import com.example.estateestimator.admin.exception.InvalidAdminOperationException;
@@ -46,6 +57,8 @@ import com.example.estateestimator.user.exception.UserNotFoundException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     ApiError validation(MethodArgumentNotValidException ex, HttpServletRequest request) {
@@ -62,6 +75,87 @@ public class GlobalExceptionHandler {
     ApiError unreadableBody(HttpMessageNotReadableException ex, HttpServletRequest request) {
         return ApiError.of(HttpStatus.BAD_REQUEST.value(), "malformed_request",
                 "Некорректное тело запроса", request.getRequestURI());
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ApiError missingParameter(MissingServletRequestParameterException ex, HttpServletRequest request) {
+        String name = ex.getParameterName();
+        return new ApiError(java.time.OffsetDateTime.now(), HttpStatus.BAD_REQUEST.value(),
+                "missing_parameter", "Обязательный параметр запроса отсутствует: " + name,
+                request.getRequestURI(), TraceContext.current(),
+                Map.of(name, "is required"));
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ApiError missingPart(MissingServletRequestPartException ex, HttpServletRequest request) {
+        String name = ex.getRequestPartName();
+        return new ApiError(java.time.OffsetDateTime.now(), HttpStatus.BAD_REQUEST.value(),
+                "missing_parameter", "Обязательная часть запроса отсутствует: " + name,
+                request.getRequestURI(), TraceContext.current(),
+                Map.of(name, "is required"));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ApiError typeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        String name = ex.getName();
+        return new ApiError(java.time.OffsetDateTime.now(), HttpStatus.BAD_REQUEST.value(),
+                "invalid_parameter", "Некорректное значение параметра: " + name,
+                request.getRequestURI(), TraceContext.current(),
+                Map.of(name, "invalid value"));
+    }
+
+    @ExceptionHandler(MultipartException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ApiError invalidMultipart(MultipartException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.BAD_REQUEST.value(), "invalid_multipart",
+                "Некорректный multipart-запрос", request.getRequestURI());
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    ApiError resourceNotFound(NoResourceFoundException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.NOT_FOUND.value(), "not_found",
+                "Ресурс не найден", request.getRequestURI());
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
+    ApiError methodNotAllowed(HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.METHOD_NOT_ALLOWED.value(), "method_not_allowed",
+                "Метод " + ex.getMethod() + " не поддерживается", request.getRequestURI());
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    @ResponseStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+    ApiError unsupportedMediaType(HttpMediaTypeNotSupportedException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.UNSUPPORTED_MEDIA_TYPE.value(), "unsupported_media_type",
+                "Неподдерживаемый тип содержимого", request.getRequestURI());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    ApiError accessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.FORBIDDEN.value(), "forbidden",
+                "Доступ запрещён", request.getRequestURI());
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    ApiError authenticationFailed(AuthenticationException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.UNAUTHORIZED.value(), "unauthorized",
+                "Требуется аутентификация", request.getRequestURI());
+    }
+
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    ApiError unexpectedError(Exception ex, HttpServletRequest request) {
+        log.error("Unhandled error [traceId={}] on {} {}",
+                TraceContext.current(), request.getMethod(), request.getRequestURI(), ex);
+        return ApiError.of(HttpStatus.INTERNAL_SERVER_ERROR.value(), "internal_error",
+                "Внутренняя ошибка сервера", request.getRequestURI());
     }
 
     @ExceptionHandler(BadCredentialsException.class)
@@ -124,8 +218,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
     ApiError photoTooLarge(MaxUploadSizeExceededException ex, HttpServletRequest request) {
-        return ApiError.of(HttpStatus.PAYLOAD_TOO_LARGE.value(), "photo_too_large",
-                "Фотография не должна превышать 10 МБ", request.getRequestURI());
+        return ApiError.of(HttpStatus.PAYLOAD_TOO_LARGE.value(), "payload_too_large",
+                "Размер загружаемого файла не должен превышать 10 МБ", request.getRequestURI());
     }
 
     @ExceptionHandler(PhotoStorageException.class)

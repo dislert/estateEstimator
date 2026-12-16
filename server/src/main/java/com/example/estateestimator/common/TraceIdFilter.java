@@ -22,9 +22,19 @@ public class TraceIdFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(TraceIdFilter.class);
 
     @Override
+    protected boolean shouldNotFilterErrorDispatch() {
+        return false;
+    }
+
+    @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-        String traceId = UUID.randomUUID().toString();
+        // При error-dispatch переиспользуем traceId исходного запроса, чтобы
+        // заголовок и тело ошибки ссылались на одну и ту же трассировку.
+        Object existing = request.getAttribute(TraceContext.REQUEST_ATTRIBUTE);
+        String traceId = existing instanceof String value && !value.isBlank()
+                ? value
+                : UUID.randomUUID().toString();
         MDC.put(TraceContext.MDC_KEY, traceId);
         request.setAttribute(TraceContext.REQUEST_ATTRIBUTE, traceId);
         response.setHeader(TraceContext.HEADER, traceId);

@@ -214,6 +214,122 @@ class ApplicationChatIntegrationTest {
                 .isEqualTo(chatId);
     }
 
+    @Test
+    void validatesChatPaginationAndProtectsParticipantActions() throws Exception {
+        String owner = register("owner");
+        String buyer = register("buyer");
+        String stranger = register("buyer");
+        String propertyId = createPublishedProperty(owner);
+
+        mockMvc.perform(get("/api/v1/applications")
+                        .param("role", "admin")
+                        .header("Authorization", "Bearer " + buyer))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("invalid_application"));
+
+        MvcResult created = mockMvc.perform(post("/api/v1/applications")
+                        .header("Authorization", "Bearer " + buyer)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"propertyId":"%s","message":"Valid application"}
+                                """.formatted(propertyId)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        JsonNode body = json(created);
+        String applicationId = body.get("id").asText();
+        String chatId = body.get("chatId").asText();
+
+        // Чужой пользователь не может читать, писать и отмечать прочитанным
+        mockMvc.perform(get("/api/v1/chats/{id}", chatId)
+                        .header("Authorization", "Bearer " + stranger))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("chat_access_denied"));
+        mockMvc.perform(post("/api/v1/chats/{id}/messages", chatId)
+                        .header("Authorization", "Bearer " + stranger)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"Intrusion\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("chat_access_denied"));
+        mockMvc.perform(post("/api/v1/chats/{id}/read", chatId)
+                        .header("Authorization", "Bearer " + stranger))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("chat_access_denied"));
+
+        // Ролевые ограничения на действия по заявке
+        mockMvc.perform(patch("/api/v1/applications/{id}/status", applicationId)
+                        .header("Authorization", "Bearer " + buyer)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"closed\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("application_access_denied"));
+        mockMvc.perform(post("/api/v1/applications/{id}/cancel", applicationId)
+                        .header("Authorization", "Bearer " + owner))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("application_access_denied"));
+
+        // Валидация сообщения
+        mockMvc.perform(post("/api/v1/chats/{id}/messages", chatId)
+                        .header("Authorization", "Bearer " + buyer)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"   \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("validation_error"))
+                .andExpect(jsonPath("$.fieldErrors.text").isString());
+        mockMvc.perform(post("/api/v1/chats/{id}/messages", chatId)
+                        .header("Authorization", "Bearer " + buyer)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"" + "x".repeat(5001) + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("validation_error"))
+                .andExpect(jsonPath("$.fieldErrors.text").isString());
+
+        // Пагинация и порядок истории переписки
+        for (String[] message : new String[][]{
+                {"buyer", "First message"},
+                {"owner", "Second message"},
+                {"buyer", "Third message"}}) {
+            String token = "buyer".equals(message[0]) ? buyer : owner;
+            mockMvc.perform(post("/api/v1/chats/{id}/messages", chatId)
+                            .header("Authorization", "Bearer " + token)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"text\":\"" + message[1] + "\"}"))
+                    .andExpect(status().isCreated());
+        }
+
+        mockMvc.perform(get("/api/v1/chats/{id}/messages", chatId)
+                        .header("Authorization", "Bearer " + buyer)
+                        .param("page", "0")
+                        .param("size", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].text").value("First message"))
+                .andExpect(jsonPath("$.content[1].text").value("Second message"))
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.last").value(false));
+
+        mockMvc.perform(get("/api/v1/chats/{id}/messages", chatId)
+                        .header("Authorization", "Bearer " + buyer)
+                        .param("page", "1")
+                        .param("size", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].text").value("Third message"))
+                .andExpect(jsonPath("$.first").value(false))
+                .andExpect(jsonPath("$.last").value(true));
+
+        mockMvc.perform(get("/api/v1/chats/{id}/messages", chatId)
+                        .header("Authorization", "Bearer " + buyer)
+                        .param("page", "-1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("invalid_chat_request"));
+        mockMvc.perform(get("/api/v1/chats/{id}/messages", chatId)
+                        .header("Authorization", "Bearer " + buyer)
+                        .param("size", "101"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("invalid_chat_request"));
+    }
+
     private JsonNode json(MvcResult result) throws Exception {
         return objectMapper.readTree(result.getResponse().getContentAsString());
     }

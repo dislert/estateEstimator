@@ -8,6 +8,7 @@ services:
     image: estate-estimator-app:local
     container_name: ee_app
     restart: unless-stopped
+    stop_grace_period: 30s
     depends_on:
       ee_db:
         condition: service_healthy
@@ -20,16 +21,19 @@ services:
       POSTGRES_USERNAME: ${POSTGRES_USERNAME}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       S3_ENDPOINT: http://ee-minio:9000
+      S3_REGION: ${S3_REGION:-us-east-1}
       S3_BUCKET: ${S3_BUCKET}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY}
       S3_SECRET_KEY: ${S3_SECRET_KEY}
       S3_CREATE_BUCKET: "true"
-      S3_PUBLIC_URL: http://localhost:9000
-      S3_PUBLIC_READ: "true"
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://localhost:9000}
+      S3_PUBLIC_READ: ${S3_PUBLIC_READ:-true}
       JWT_SECRET: ${JWT_SECRET}
       JWT_TTL_MINUTES: ${JWT_TTL_MINUTES:-60}
       PHOTON_BASE_URL: ${PHOTON_BASE_URL:-https://photon.komoot.io}
       PHOTON_USER_AGENT: ${PHOTON_USER_AGENT:-estate-estimator/0.1}
+      PHOTON_CONNECT_TIMEOUT_MS: ${PHOTON_CONNECT_TIMEOUT_MS:-3000}
+      PHOTON_READ_TIMEOUT_MS: ${PHOTON_READ_TIMEOUT_MS:-5000}
       RATE_LIMIT_LOGIN_PER_MINUTE: ${RATE_LIMIT_LOGIN_PER_MINUTE:-5}
       RATE_LIMIT_REGISTER_PER_MINUTE: ${RATE_LIMIT_REGISTER_PER_MINUTE:-10}
     ports:
@@ -50,7 +54,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USERNAME}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5432:5432"
+      # БД нужна только с хоста (миграции/отладка/psql), наружу не публикуем
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -70,8 +75,10 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      # API публикуется, потому что на него ссылаются URL фотографий (S3_PUBLIC_URL)
+      - "${MINIO_PORT:-9000}:9000"
+      # Консоль — только локально (доступ через SSH-туннель при необходимости)
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
     volumes:
       - minio_data:/data
     networks:
@@ -90,4 +97,3 @@ services:
 volumes:
   postgres_data:
   minio_data:
-

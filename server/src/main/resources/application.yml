@@ -1,6 +1,8 @@
 spring:
   application:
     name: estate-estimator-server
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
   servlet:
     multipart:
       max-file-size: 10MB
@@ -47,6 +49,9 @@ app:
     user-agent: ${PHOTON_USER_AGENT:estate-estimator/0.1}
     connect-timeout-ms: ${PHOTON_CONNECT_TIMEOUT_MS:3000}
     read-timeout-ms: ${PHOTON_READ_TIMEOUT_MS:5000}
+
+server:
+  shutdown: graceful
 
 management:
   endpoints:

@@ -150,6 +150,49 @@ class AdminIntegrationTest {
     }
 
     @Test
+    void adminErrorsHaveTraceIdAndMissingFileIsRejected() throws Exception {
+        Session admin = createAdmin();
+
+        MvcResult missingFile = mockMvc.perform(multipart("/api/v1/admin/hud/import")
+                        .header("Authorization", "Bearer " + admin.token()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("missing_parameter"))
+                .andExpect(jsonPath("$.fieldErrors.file").isString())
+                .andExpect(jsonPath("$.traceId").isString())
+                .andReturn();
+        String fileTraceId = missingFile.getResponse().getHeader("X-Trace-Id");
+        org.assertj.core.api.Assertions.assertThat(fileTraceId).isNotBlank();
+        org.assertj.core.api.Assertions.assertThat(
+                        objectMapper.readTree(missingFile.getResponse().getContentAsString())
+                                .get("traceId").asText())
+                .isEqualTo(fileTraceId);
+
+        MvcResult missingProperty = mockMvc.perform(post(
+                                "/api/v1/admin/properties/{id}/unpublish", UUID.randomUUID())
+                        .header("Authorization", "Bearer " + admin.token()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("property_not_found"))
+                .andExpect(jsonPath("$.traceId").isString())
+                .andReturn();
+        org.assertj.core.api.Assertions.assertThat(
+                        objectMapper.readTree(missingProperty.getResponse().getContentAsString())
+                                .get("traceId").asText())
+                .isEqualTo(missingProperty.getResponse().getHeader("X-Trace-Id"));
+
+        MvcResult missingUser = mockMvc.perform(post(
+                                "/api/v1/admin/users/{id}/block", UUID.randomUUID())
+                        .header("Authorization", "Bearer " + admin.token()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("user_not_found"))
+                .andExpect(jsonPath("$.traceId").isString())
+                .andReturn();
+        org.assertj.core.api.Assertions.assertThat(
+                        objectMapper.readTree(missingUser.getResponse().getContentAsString())
+                                .get("traceId").asText())
+                .isEqualTo(missingUser.getResponse().getHeader("X-Trace-Id"));
+    }
+
+    @Test
     void adminImportsHudCsvUpsertsAndValidatesErrors() throws Exception {
         Session admin = createAdmin();
         String csv = """

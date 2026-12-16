@@ -260,6 +260,53 @@ class PropertyFlowTest {
     }
 
     @Test
+    void onlyOwnerCanEditPublishAndManageOwnedProperties() throws Exception {
+        String owner = register("owner");
+        String otherOwner = register("owner");
+        String buyer = register("buyer");
+        String propertyId = createDraft(owner);
+
+        mockMvc.perform(put("/api/v1/properties/{id}", propertyId)
+                        .header("Authorization", "Bearer " + otherOwner)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(propertyBody("Hijacked title")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("property_access_denied"));
+
+        mockMvc.perform(post("/api/v1/properties/{id}/publish", propertyId)
+                        .header("Authorization", "Bearer " + otherOwner))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("property_access_denied"));
+
+        mockMvc.perform(delete("/api/v1/properties/{id}/photos/{photoId}",
+                        propertyId, UUID.randomUUID())
+                        .header("Authorization", "Bearer " + otherOwner))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("property_access_denied"));
+
+        mockMvc.perform(put("/api/v1/properties/{id}", propertyId)
+                        .header("Authorization", "Bearer " + buyer)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(propertyBody("Buyer edit")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("forbidden"));
+
+        mockMvc.perform(get("/api/v1/properties/mine")
+                        .header("Authorization", "Bearer " + buyer))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/v1/properties/{id}", propertyId)
+                        .header("Authorization", "Bearer " + owner)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(propertyBody("Owner edited title")
+                                .replace("\"price\": 250000.00", "\"price\": 275000.00")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(propertyId))
+                .andExpect(jsonPath("$.title").value("Owner edited title"))
+                .andExpect(jsonPath("$.price").value(275000.00));
+    }
+
+    @Test
     void unpublishDraftReturnsConflictAndInvalidPhotoTypeReturnsBadRequest() throws Exception {
         String token = register("owner");
         String propertyId = createDraft(token);
