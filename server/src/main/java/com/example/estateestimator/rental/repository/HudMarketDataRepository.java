@@ -25,4 +25,14 @@ public interface HudMarketDataRepository extends JpaRepository<HudMarketData, UU
             order by h.bedrooms asc
             """)
     List<HudMarketData> findLatestByZipCode(@Param("zipCode") String zipCode);
+
+    /** Вся доступная история HUD по ZIP-коду для построения динамики. */
+    @EntityGraph(attributePaths = "source")
+    @Query("""
+            select h from HudMarketData h
+            where h.zipCode = :zipCode
+              and h.source.code = 'HUD_FMR'
+            order by h.fiscalYear asc, h.bedrooms asc
+            """)
+    List<HudMarketData> findAllByZipCode(@Param("zipCode") String zipCode);
 }

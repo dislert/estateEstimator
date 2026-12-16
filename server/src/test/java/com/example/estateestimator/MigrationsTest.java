@@ -98,7 +98,7 @@ class MigrationsTest {
         f.clean();
         MigrateResult result = f.migrate();
 
-        assertEquals(6, result.migrationsExecuted);
+        assertEquals(7, result.migrationsExecuted);
         assertEquals(3, count("users"));
         assertEquals(3, count("properties"));
         assertEquals(3, count("locations"));
@@ -106,7 +106,7 @@ class MigrationsTest {
         assertEquals(1, count("chats"));
         assertEquals(1, count("applications"));
         assertEquals(2, count("messages"));
-        assertEquals(4, count("hud_market_data"));
+        assertEquals(12, count("hud_market_data"));
         assertEquals(8, count("market_history"));
         assertEquals(1, count("properties WHERE status = 'archived'"));
         runVerifyScript();

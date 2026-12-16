@@ -29,6 +29,7 @@ import com.example.estateestimator.property.service.PropertyPhotoService;
 import com.example.estateestimator.property.service.PropertyService;
 import com.example.estateestimator.rental.dto.RentalEstimateResponse;
 import com.example.estateestimator.security.AuthUser;
+import com.example.estateestimator.yield.dto.GrossYieldResponse;
 
 /**
  * Управление объявлениями владельца: черновик -> публикация -> снятие с публикации.
@@ -69,6 +70,12 @@ public class PropertyController {
     public RentalEstimateResponse rentEstimate(@PathVariable UUID id,
                                                @AuthenticationPrincipal AuthUser principal) {
         return propertyService.estimateRent(id, principal);
+    }
+
+    @GetMapping("/{id}/gross-yield")
+    public GrossYieldResponse grossYield(@PathVariable UUID id,
+                                         @AuthenticationPrincipal AuthUser principal) {
+        return propertyService.estimateGrossYield(id, principal);
     }
 
     /** Полное обновление/автосохранение существующего черновика. */

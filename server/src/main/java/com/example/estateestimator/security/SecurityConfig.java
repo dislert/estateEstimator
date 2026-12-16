@@ -55,6 +55,9 @@ public class SecurityConfig {
                         ).permitAll()
 
                         .requestMatchers(HttpMethod.GET, "/api/v1/analytics/rent-estimate").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/analytics/rent-history").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/analytics/gross-yield").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/analytics/market-history").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/properties/search").permitAll()
                         .requestMatchers("/docs", "/docs/", "/docs/**").permitAll()
 

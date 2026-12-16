@@ -74,7 +74,7 @@ public class RentalEstimateService {
         return RentalEstimateResponse.available(normalized, calculation, baseRate);
     }
 
-    private static RentalInput normalize(RentalInput input) {
+    static RentalInput normalize(RentalInput input) {
         if (input == null) {
             throw new InvalidRentalInputException("Rental input is required");
         }
@@ -104,7 +104,7 @@ public class RentalEstimateService {
                 input.bedrooms());
     }
 
-    private static boolean positive(HudMarketData rate) {
+    static boolean positive(HudMarketData rate) {
         return rate.getMedianRent() != null && rate.getMedianRent().signum() > 0;
     }
 }

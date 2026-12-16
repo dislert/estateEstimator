@@ -27,6 +27,8 @@ import com.example.estateestimator.rental.dto.RentalEstimateResponse;
 import com.example.estateestimator.rental.dto.RentalInput;
 import com.example.estateestimator.rental.service.RentalEstimateService;
 import com.example.estateestimator.security.AuthUser;
+import com.example.estateestimator.yield.dto.GrossYieldResponse;
+import com.example.estateestimator.yield.service.GrossYieldService;
 
 @Service
 public class PropertyService {
@@ -35,13 +37,16 @@ public class PropertyService {
     private final PropertyLocationRepository locations;
     private final PropertyPhotoRepository photos;
     private final RentalEstimateService rentalEstimateService;
+    private final GrossYieldService grossYieldService;
 
     public PropertyService(PropertyRepository properties, PropertyLocationRepository locations,
-                           PropertyPhotoRepository photos, RentalEstimateService rentalEstimateService) {
+                           PropertyPhotoRepository photos, RentalEstimateService rentalEstimateService,
+                           GrossYieldService grossYieldService) {
         this.properties = properties;
         this.locations = locations;
         this.photos = photos;
         this.rentalEstimateService = rentalEstimateService;
+        this.grossYieldService = grossYieldService;
     }
 
     @Transactional
@@ -90,6 +95,30 @@ public class PropertyService {
                 property.getCurrency(),
                 property.getArea(),
                 property.getBedrooms()));
+    }
+
+    /** Оценка валовой годовой доходности по текущей цене и HUD-аренде. */
+    @Transactional(readOnly = true)
+    public GrossYieldResponse estimateGrossYield(UUID propertyId, AuthUser principal) {
+        Property property = requireAccessible(propertyId, principal);
+        PropertyLocation location = locations.findById(propertyId)
+                .orElseThrow(() -> new IllegalStateException("У объявления отсутствует локация"));
+
+        RentalInput rentalInput = new RentalInput(
+                property.getId(),
+                location.getZipCode(),
+                location.getCountry(),
+                property.getCurrency(),
+                property.getArea(),
+                property.getBedrooms());
+
+        return grossYieldService.estimate(
+                property.getId(),
+                property.getPrice(),
+                property.getCurrency(),
+                "property_listing",
+                property.getUpdatedAt(),
+                rentalInput);
     }
 
     /**

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
+import com.example.estateestimator.analytics.exception.InvalidAnalyticsQueryException;
 import com.example.estateestimator.auth.exception.EmailAlreadyUsedException;
 import com.example.estateestimator.geo.exception.GeocodeNotFoundException;
 import com.example.estateestimator.geo.exception.GeocodingProviderException;
@@ -161,6 +162,13 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     ApiError invalidSearchQuery(InvalidSearchQueryException ex, HttpServletRequest request) {
         return ApiError.of(HttpStatus.BAD_REQUEST.value(), "invalid_search_query",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(InvalidAnalyticsQueryException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ApiError invalidAnalyticsQuery(InvalidAnalyticsQueryException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.BAD_REQUEST.value(), "invalid_analytics_query",
                 ex.getMessage(), request.getRequestURI());
     }
 }
