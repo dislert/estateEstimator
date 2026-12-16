@@ -63,6 +63,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/analytics/market-history").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/properties/search").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/properties/*/public").permitAll()
+                        // WebSocket handshake не несёт JWT в HTTP-заголовке (браузерный API),
+                        // аутентификация выполняется в STOMP CONNECT-фрейме.
+                        .requestMatchers(HttpMethod.GET, "/ws/chat", "/ws/chat/**").permitAll()
                         .requestMatchers("/docs", "/docs/", "/docs/**").permitAll()
 
                         .requestMatchers("/actuator/health").permitAll()

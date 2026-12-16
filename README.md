@@ -24,6 +24,7 @@ Backend на Spring Boot 4 (Java 21), PostgreSQL + PostGIS, MinIO/S3, Flyway, JW
   - `GET /api/v1/admin/properties?q=&status=` — поиск объявлений по названию/городу/ZIP/email владельца и фильтр статуса;
   - действия block/unblock/unpublish и импорт HUD CSV.
 - Заявки и чаты: списки и диалоги содержат `propertyTitle` и `propertyPhotoUrl`, не требуя дополнительных запросов по ID.
+- Realtime-чат: STOMP over WebSocket на `/ws/chat` (подробности в `docs/websocket.md`).
 - Ошибки: единый `ApiError` с `traceId` и заголовком `X-Trace-Id`.
 
 ## Требования
@@ -250,6 +251,7 @@ curl -X POST http://localhost:8080/api/v1/admin/hud/import \
   - `openapi-property-search.json`
   - `openapi-applications-chats.json`
   - `openapi-admin.json`
+  - `websocket.md` — контракт STOMP/WebSocket для чатов
 
 Статические копии для раздачи приложением лежат в `server/src/main/resources/static/docs/`.
 При изменении спецификаций обновляйте копии в обоих местах.

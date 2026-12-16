@@ -36,13 +36,16 @@ public class ChatService {
     private final MessageRepository messages;
     private final PropertyRepository properties;
     private final PropertyPhotoRepository photos;
+    private final ChatRealtimePublisher realtimePublisher;
 
     public ChatService(ChatRepository chats, MessageRepository messages,
-                       PropertyRepository properties, PropertyPhotoRepository photos) {
+                       PropertyRepository properties, PropertyPhotoRepository photos,
+                       ChatRealtimePublisher realtimePublisher) {
         this.chats = chats;
         this.messages = messages;
         this.properties = properties;
         this.photos = photos;
+        this.realtimePublisher = realtimePublisher;
     }
 
     @Transactional(readOnly = true)
@@ -83,13 +86,21 @@ public class ChatService {
 
     @Transactional
     public MessageDto send(UUID chatId, UUID userId, SendMessageRequest request) {
-        requireParticipant(chatId, userId);
+        Chat chat = requireParticipant(chatId, userId);
+        if (request == null) {
+            throw new InvalidChatRequestException("Message payload is required");
+        }
         String text = request.text() == null ? "" : request.text().trim();
         if (text.isEmpty()) {
             throw new InvalidChatRequestException("Message text is required");
         }
+        if (text.length() > 5000) {
+            throw new InvalidChatRequestException("Message text must not exceed 5000 characters");
+        }
         Message message = messages.saveAndFlush(new Message(chatId, userId, text));
-        return MessageDto.from(message);
+        MessageDto dto = MessageDto.from(message);
+        realtimePublisher.publishMessage(chat, dto);
+        return dto;
     }
 
     @Transactional
