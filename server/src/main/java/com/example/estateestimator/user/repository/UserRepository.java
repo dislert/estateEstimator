@@ -16,4 +16,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @EntityGraph(attributePaths = "roles")
     @Query("select distinct u from User u where u.id = :id")
     Optional<User> findByIdWithRoles(@Param("id") UUID id);
+
+    boolean existsByIdAndBlockedFalse(UUID id);
 }

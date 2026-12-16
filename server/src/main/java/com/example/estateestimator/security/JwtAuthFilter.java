@@ -17,6 +17,8 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.example.estateestimator.user.repository.UserRepository;
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 
@@ -28,10 +30,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final TokenRevocationService tokenRevocationService;
+    private final UserRepository userRepository;
 
-    public JwtAuthFilter(JwtService jwtService, TokenRevocationService tokenRevocationService) {
+    public JwtAuthFilter(JwtService jwtService, TokenRevocationService tokenRevocationService,
+                         UserRepository userRepository) {
         this.jwtService = jwtService;
         this.tokenRevocationService = tokenRevocationService;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -43,9 +48,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             String token = header.substring(BEARER_PREFIX.length()).trim();
             try {
                 Claims claims = jwtService.parse(token).getPayload();
+                UUID userId = UUID.fromString(claims.getSubject());
 
-                // Токен с отсутствующим/отозванным jti не должен аутентифицировать запрос.
-                if (tokenRevocationService.isRevoked(claims.getId())) {
+                // Токен с отсутствующим/отозванным jti или заблокированный пользователь
+                // не должен аутентифицировать запрос.
+                if (tokenRevocationService.isRevoked(claims.getId())
+                        || !userRepository.existsByIdAndBlockedFalse(userId)) {
                     SecurityContextHolder.clearContext();
                 } else {
                     List<String> roles = claims.get("roles", List.class);
@@ -54,7 +62,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     .map(role -> new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))
                                     .toList();
 
-                    var principal = new AuthUser(UUID.fromString(claims.getSubject()),
+                    var principal = new AuthUser(userId,
                             claims.get("email", String.class),
                             roles == null ? List.of() : List.copyOf(roles));
                     var auth = new UsernamePasswordAuthenticationToken(principal, null, authorities);

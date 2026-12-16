@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
+import com.example.estateestimator.admin.exception.HudImportException;
+import com.example.estateestimator.admin.exception.InvalidAdminOperationException;
+import com.example.estateestimator.admin.exception.InvalidHudCsvException;
 import com.example.estateestimator.analytics.exception.InvalidAnalyticsQueryException;
 import com.example.estateestimator.application.exception.ActiveApplicationExistsException;
 import com.example.estateestimator.application.exception.ApplicationAccessDeniedException;
@@ -38,6 +41,7 @@ import com.example.estateestimator.search.exception.InvalidSearchQueryException;
 import com.example.estateestimator.storage.InvalidPhotoException;
 import com.example.estateestimator.storage.PhotoStorageException;
 import com.example.estateestimator.user.exception.AccountBlockedException;
+import com.example.estateestimator.user.exception.UserNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -234,5 +238,34 @@ public class GlobalExceptionHandler {
     ApiError invalidChatRequest(InvalidChatRequestException ex, HttpServletRequest request) {
         return ApiError.of(HttpStatus.BAD_REQUEST.value(), "invalid_chat_request",
                 ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    ApiError userNotFound(UserNotFoundException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.NOT_FOUND.value(), "user_not_found",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(InvalidAdminOperationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ApiError invalidAdminOperation(InvalidAdminOperationException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.BAD_REQUEST.value(), "invalid_admin_operation",
+                ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(InvalidHudCsvException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ApiError invalidHudCsv(InvalidHudCsvException ex, HttpServletRequest request) {
+        return new ApiError(java.time.OffsetDateTime.now(), HttpStatus.BAD_REQUEST.value(),
+                "invalid_hud_csv", ex.getMessage(), request.getRequestURI(),
+                TraceContext.current(), ex.getErrors());
+    }
+
+    @ExceptionHandler(HudImportException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    ApiError hudImportFailed(HudImportException ex, HttpServletRequest request) {
+        return ApiError.of(HttpStatus.INTERNAL_SERVER_ERROR.value(), "hud_import_failed",
+                "Failed to import HUD data", request.getRequestURI());
     }
 }

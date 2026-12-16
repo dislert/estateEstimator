@@ -75,6 +75,14 @@ public class User {
         roles.add(role);
     }
 
+    public void block() {
+        this.blocked = true;
+    }
+
+    public void unblock() {
+        this.blocked = false;
+    }
+
     public UUID getId() {
         return id;
     }

@@ -170,13 +170,11 @@ public class PropertyService {
         return toResponse(property);
     }
 
-    /** Проверяет существование объявления и права текущего пользователя. */
+    /** Проверяет существование объявления и права владельца. */
     public Property requireAccessible(UUID propertyId, AuthUser principal) {
         Property property = properties.findById(propertyId)
                 .orElseThrow(PropertyNotFoundException::new);
-        boolean admin = principal.roles() != null
-                && principal.roles().stream().anyMatch("admin"::equalsIgnoreCase);
-        if (!admin && !property.getOwnerId().equals(principal.id())) {
+        if (!property.getOwnerId().equals(principal.id())) {
             throw new PropertyAccessDeniedException();
         }
         return property;

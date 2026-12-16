@@ -37,7 +37,7 @@ import com.example.estateestimator.yield.dto.GrossYieldResponse;
  */
 @RestController
 @RequestMapping("/api/v1/properties")
-@PreAuthorize("hasAnyRole('OWNER','ADMIN')")
+@PreAuthorize("hasRole('OWNER')")
 public class PropertyController {
 
     private final PropertyService propertyService;
