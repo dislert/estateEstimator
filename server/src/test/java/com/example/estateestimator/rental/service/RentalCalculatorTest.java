@@ -14,9 +14,9 @@ class RentalCalculatorTest {
     private final RentalCalculator calculator = new RentalCalculator();
 
     @Test
-    void twoBedroomAtReferenceAreaReturnsHudBedroomRate() {
+    void twoBedroomAtReferenceAreaReturnsHudBaseRate() {
         RentalCalculator.Calculation result = calculator.calculate(
-                new BigDecimal("1250.00"), new BigDecimal("1250.00"), new BigDecimal("75"), 2);
+                new BigDecimal("1250.00"), new BigDecimal("75"), 2);
 
         assertThat(result.areaCoefficient()).isEqualByComparingTo("1.000000");
         assertThat(result.roomsCoefficient()).isEqualByComparingTo("1.000000");
@@ -25,66 +25,57 @@ class RentalCalculatorTest {
     }
 
     @Test
-    void oneBedroomUsesHudRoomRatio() {
-        RentalCalculator.Calculation result = calculator.calculate(
-                new BigDecimal("1250.00"), new BigDecimal("1050.00"), new BigDecimal("50"), 1);
+    void anyBedroomCountUsesRoomsCoefficientOne() {
+        RentalCalculator.Calculation oneBr = calculator.calculate(
+                new BigDecimal("1250.00"), new BigDecimal("50"), 1);
+        RentalCalculator.Calculation threeBr = calculator.calculate(
+                new BigDecimal("1250.00"), new BigDecimal("95"), 3);
+        RentalCalculator.Calculation fourBr = calculator.calculate(
+                new BigDecimal("1250.00"), new BigDecimal("115"), 4);
 
-        assertThat(result.roomsCoefficient()).isEqualByComparingTo("0.840000");
-        assertThat(result.referenceArea()).isEqualTo(50);
-        assertThat(result.estimatedMonthlyRent()).isEqualByComparingTo("1050.00");
-    }
-
-    @Test
-    void threeBedroomAtReferenceAreaReturnsHudBedroomRate() {
-        RentalCalculator.Calculation result = calculator.calculate(
-                new BigDecimal("1250.00"), new BigDecimal("1600.00"), new BigDecimal("95"), 3);
-
-        assertThat(result.roomsCoefficient()).isEqualByComparingTo("1.280000");
-        assertThat(result.estimatedMonthlyRent()).isEqualByComparingTo("1600.00");
-    }
-
-    @Test
-    void fourBedroomUsesMethodologyReferenceArea() {
-        RentalCalculator.Calculation result = calculator.calculate(
-                new BigDecimal("1250.00"), new BigDecimal("1900.00"), new BigDecimal("115"), 4);
-
-        assertThat(result.referenceArea()).isEqualTo(115);
-        assertThat(result.estimatedMonthlyRent()).isEqualByComparingTo("1900.00");
+        assertThat(oneBr.roomsCoefficient()).isEqualByComparingTo("1.000000");
+        assertThat(oneBr.estimatedMonthlyRent()).isEqualByComparingTo("1250.00");
+        assertThat(threeBr.roomsCoefficient()).isEqualByComparingTo("1.000000");
+        assertThat(threeBr.estimatedMonthlyRent()).isEqualByComparingTo("1250.00");
+        assertThat(fourBr.referenceArea()).isEqualTo(115);
+        assertThat(fourBr.roomsCoefficient()).isEqualByComparingTo("1.000000");
+        assertThat(fourBr.estimatedMonthlyRent()).isEqualByComparingTo("1250.00");
     }
 
     @Test
     void areaCoefficientIsPowerFunction() {
         RentalCalculator.Calculation result = calculator.calculate(
-                new BigDecimal("1250.00"), new BigDecimal("1250.00"), new BigDecimal("100"), 2);
+                new BigDecimal("1250.00"), new BigDecimal("100"), 2);
 
         assertThat(result.areaCoefficient()).isEqualByComparingTo("1.223086");
         assertThat(result.estimatedMonthlyRent()).isEqualByComparingTo("1528.86");
     }
 
     @Test
-    void combinesAreaAndRoomCoefficients() {
+    void smallOneBedroomUsesItsReferenceArea() {
         RentalCalculator.Calculation result = calculator.calculate(
-                new BigDecimal("1250.00"), new BigDecimal("1050.00"), new BigDecimal("60"), 1);
+                new BigDecimal("1250.00"), new BigDecimal("60"), 1);
 
         assertThat(result.areaCoefficient()).isEqualByComparingTo("1.136127");
-        assertThat(result.estimatedMonthlyRent()).isEqualByComparingTo("1192.93");
+        assertThat(result.roomsCoefficient()).isEqualByComparingTo("1.000000");
+        assertThat(result.estimatedMonthlyRent()).isEqualByComparingTo("1420.16");
     }
 
     @Test
-    void rejectsInvalidRatesAreaAndBedrooms() {
-        assertThatThrownBy(() -> calculator.calculate(BigDecimal.ZERO, new BigDecimal("1000"),
-                new BigDecimal("75"), 2)).isInstanceOf(InvalidRentalInputException.class);
+    void rejectsInvalidRateAreaAndBedrooms() {
+        assertThatThrownBy(() -> calculator.calculate(BigDecimal.ZERO, new BigDecimal("75"), 2))
+                .isInstanceOf(InvalidRentalInputException.class);
 
-        assertThatThrownBy(() -> calculator.calculate(new BigDecimal("1000"), null,
-                new BigDecimal("75"), 2)).isInstanceOf(InvalidRentalInputException.class);
+        assertThatThrownBy(() -> calculator.calculate(null, new BigDecimal("75"), 2))
+                .isInstanceOf(InvalidRentalInputException.class);
 
-        assertThatThrownBy(() -> calculator.calculate(new BigDecimal("1000"), new BigDecimal("1000"),
-                BigDecimal.ZERO, 2)).isInstanceOf(InvalidRentalInputException.class);
+        assertThatThrownBy(() -> calculator.calculate(new BigDecimal("1000"), BigDecimal.ZERO, 2))
+                .isInstanceOf(InvalidRentalInputException.class);
 
-        assertThatThrownBy(() -> calculator.calculate(new BigDecimal("1000"), new BigDecimal("1000"),
-                new BigDecimal("75"), 0)).isInstanceOf(InvalidRentalInputException.class);
+        assertThatThrownBy(() -> calculator.calculate(new BigDecimal("1000"), new BigDecimal("75"), 0))
+                .isInstanceOf(InvalidRentalInputException.class);
 
-        assertThatThrownBy(() -> calculator.calculate(new BigDecimal("1000"), new BigDecimal("1000"),
-                new BigDecimal("75"), 5)).isInstanceOf(InvalidRentalInputException.class);
+        assertThatThrownBy(() -> calculator.calculate(new BigDecimal("1000"), new BigDecimal("75"), 5))
+                .isInstanceOf(InvalidRentalInputException.class);
     }
 }

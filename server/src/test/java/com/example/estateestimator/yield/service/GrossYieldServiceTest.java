@@ -44,7 +44,7 @@ class GrossYieldServiceTest {
         HudMarketData base = new HudMarketData("23220", 2, new BigDecimal("1250.00"), 2026,
                 source, LocalDateTime.of(2026, 10, 1, 10, 0));
         RentalCalculator.Calculation calculation = new RentalCalculator().calculate(
-                new BigDecimal("1250.00"), new BigDecimal("1250.00"), new BigDecimal("75"), 2);
+                new BigDecimal("1250.00"), new BigDecimal("75"), 2);
         RentalInput input = new RentalInput(PROPERTY_ID, "23220", "US", currency,
                 new BigDecimal("75"), 2);
         return RentalEstimateResponse.available(input, calculation, base);

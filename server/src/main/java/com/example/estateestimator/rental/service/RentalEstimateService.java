@@ -56,18 +56,8 @@ public class RentalEstimateService {
                     "HUD 2BR base rate is not available for this ZIP code.");
         }
 
-        HudMarketData bedroomRate = rates.stream()
-                .filter(rate -> rate.getBedrooms() == normalized.bedrooms())
-                .findFirst()
-                .orElse(null);
-        if (bedroomRate == null || !positive(bedroomRate)) {
-            return RentalEstimateResponse.noData(normalized, "hud_bedroom_rate_missing",
-                    "HUD rate for the requested number of bedrooms is not available for this ZIP code.");
-        }
-
         RentalCalculator.Calculation calculation = calculator.calculate(
                 baseRate.getMedianRent(),
-                bedroomRate.getMedianRent(),
                 normalized.area(),
                 normalized.bedrooms());
 

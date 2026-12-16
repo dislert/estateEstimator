@@ -10,13 +10,15 @@ import com.example.estateestimator.rental.exception.InvalidRentalInputException;
 
 /**
  * Чистая расчётная логика, изолированная от JPA, HTTP и свойств объявления.
- * Формула: HUD_2BR × (area / referenceArea)^0.7 × (HUD_bedrooms / HUD_2BR).
+ * Формула: HUD_2BR × (area / referenceArea)^0.7 × коэффициент комнат,
+ * где коэффициент комнат по утверждённой методике равен 1.
  */
 @Component
 public class RentalCalculator {
 
     public static final double AREA_EXPONENT = 0.7;
     public static final int HUD_BASE_BEDROOMS = 2;
+    public static final BigDecimal ROOMS_COEFFICIENT = BigDecimal.ONE;
 
     /**
      * Эталонные площади из ТЗ: 1BR — 50, 2BR — 75, 3BR — 95 м².
@@ -31,13 +33,9 @@ public class RentalCalculator {
     private static final int COEFFICIENT_SCALE = 6;
     private static final int MONEY_SCALE = 2;
 
-    public Calculation calculate(BigDecimal hudBaseRate, BigDecimal hudBedroomRate,
-                                 BigDecimal area, int bedrooms) {
+    public Calculation calculate(BigDecimal hudBaseRate, BigDecimal area, int bedrooms) {
         if (hudBaseRate == null || hudBaseRate.signum() <= 0) {
             throw new InvalidRentalInputException("HUD base rate must be positive");
-        }
-        if (hudBedroomRate == null || hudBedroomRate.signum() <= 0) {
-            throw new InvalidRentalInputException("HUD bedroom rate must be positive");
         }
         if (area == null || area.signum() <= 0) {
             throw new InvalidRentalInputException("Area must be positive");
@@ -51,16 +49,14 @@ public class RentalCalculator {
         BigDecimal areaCoefficient = BigDecimal
                 .valueOf(Math.pow(area.doubleValue() / referenceArea.doubleValue(), AREA_EXPONENT))
                 .setScale(COEFFICIENT_SCALE, RoundingMode.HALF_UP);
-        BigDecimal roomsCoefficient = hudBedroomRate
-                .divide(hudBaseRate, COEFFICIENT_SCALE, RoundingMode.HALF_UP);
+        BigDecimal roomsCoefficient = ROOMS_COEFFICIENT.setScale(COEFFICIENT_SCALE, RoundingMode.HALF_UP);
         BigDecimal estimatedMonthlyRent = hudBaseRate
-                .multiply(roomsCoefficient)
                 .multiply(areaCoefficient)
+                .multiply(roomsCoefficient)
                 .setScale(MONEY_SCALE, RoundingMode.HALF_UP);
 
         return new Calculation(
                 hudBaseRate,
-                hudBedroomRate,
                 areaCoefficient,
                 roomsCoefficient,
                 referenceArea,
@@ -69,7 +65,6 @@ public class RentalCalculator {
 
     public record Calculation(
             BigDecimal hudBaseRate,
-            BigDecimal hudBedroomRate,
             BigDecimal areaCoefficient,
             BigDecimal roomsCoefficient,
             int referenceArea,

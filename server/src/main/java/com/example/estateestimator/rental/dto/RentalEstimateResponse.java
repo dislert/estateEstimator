@@ -23,7 +23,6 @@ public record RentalEstimateResponse(
         String message,
         BigDecimal estimatedMonthlyRent,
         BigDecimal hudBaseRate,
-        BigDecimal hudBedroomRate,
         BigDecimal areaCoefficient,
         BigDecimal roomsCoefficient,
         Integer referenceArea,
@@ -34,7 +33,7 @@ public record RentalEstimateResponse(
         LocalDateTime calculatedAt
 ) {
     public static final String METHODOLOGY =
-            "HUD FMR 2BR × (area / referenceArea)^0.7 × (HUD FMR bedrooms / HUD FMR 2BR)";
+            "HUD FMR 2BR × (area / referenceArea)^0.7 × 1";
 
     public static RentalEstimateResponse available(RentalInput input, RentalCalculator.Calculation calculation,
                                                    HudMarketData baseRate) {
@@ -50,7 +49,6 @@ public record RentalEstimateResponse(
                 null,
                 calculation.estimatedMonthlyRent(),
                 calculation.hudBaseRate(),
-                calculation.hudBedroomRate(),
                 calculation.areaCoefficient(),
                 calculation.roomsCoefficient(),
                 calculation.referenceArea(),
@@ -72,7 +70,6 @@ public record RentalEstimateResponse(
                 RentalEstimateStatus.NO_DATA,
                 reason,
                 message,
-                null,
                 null,
                 null,
                 null,

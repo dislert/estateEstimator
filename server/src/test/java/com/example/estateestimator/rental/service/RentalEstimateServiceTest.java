@@ -91,18 +91,18 @@ class RentalEstimateServiceTest {
     }
 
     @Test
-    void returnsNoDataWhenRequestedBedroomRateIsMissing() {
+    void usesBaseRateWhenOnlyTwoBedroomHudRowExists() {
         when(repository.findLatestByZipCode("23220")).thenReturn(List.of(
-                new HudMarketData("23220", 1, new BigDecimal("1050.00"), 2026, hudSource,
-                        LocalDateTime.now()),
                 new HudMarketData("23220", 2, new BigDecimal("1250.00"), 2026, hudSource,
-                        LocalDateTime.now())));
+                        LocalDateTime.of(2026, 10, 1, 10, 0))));
 
-        RentalEstimateResponse response = service.estimate(input(3));
+        RentalEstimateResponse response = service.estimate(
+                new RentalInput(null, "23220", "US", "USD", new BigDecimal("95"), 3));
 
-        assertThat(response.status()).isEqualTo(RentalEstimateStatus.NO_DATA);
-        assertThat(response.reason()).isEqualTo("hud_bedroom_rate_missing");
-        assertThat(response.estimatedMonthlyRent()).isNull();
+        assertThat(response.status()).isEqualTo(RentalEstimateStatus.AVAILABLE);
+        assertThat(response.roomsCoefficient()).isEqualByComparingTo("1.000000");
+        assertThat(response.referenceArea()).isEqualTo(95);
+        assertThat(response.estimatedMonthlyRent()).isEqualByComparingTo("1250.00");
     }
 
     @Test

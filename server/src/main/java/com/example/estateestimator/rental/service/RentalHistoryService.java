@@ -81,34 +81,23 @@ public class RentalHistoryService {
                 .filter(rate -> rate.getBedrooms() == RentalCalculator.HUD_BASE_BEDROOMS)
                 .findFirst()
                 .orElse(null);
-        HudMarketData bedroomRate = yearRows.stream()
-                .filter(rate -> rate.getBedrooms() == input.bedrooms())
-                .findFirst()
-                .orElse(null);
-        HudMarketData sourceRow = baseRate != null ? baseRate : bedroomRate != null ? bedroomRate : yearRows.getFirst();
+        HudMarketData sourceRow = baseRate != null ? baseRate : yearRows.getFirst();
         RentalSource source = sourceRow.getSource() == null ? null : RentalSource.from(sourceRow.getSource());
 
         if (baseRate == null || !RentalEstimateService.positive(baseRate)) {
             return new RentalHistoryPoint(fiscalYear, RentalEstimateStatus.NO_DATA,
-                    "hud_base_rate_missing", null, null, null, null, null, null,
-                    source, sourceRow.getLoadedAt(), RentalEstimateResponse.METHODOLOGY);
-        }
-        if (bedroomRate == null || !RentalEstimateService.positive(bedroomRate)) {
-            return new RentalHistoryPoint(fiscalYear, RentalEstimateStatus.NO_DATA,
-                    "hud_bedroom_rate_missing", null, baseRate.getMedianRent(), null, null, null, null,
+                    "hud_base_rate_missing", null, null, null, null, null,
                     source, sourceRow.getLoadedAt(), RentalEstimateResponse.METHODOLOGY);
         }
 
         RentalCalculator.Calculation calculation = calculator.calculate(
-                baseRate.getMedianRent(), bedroomRate.getMedianRent(),
-                input.area(), input.bedrooms());
+                baseRate.getMedianRent(), input.area(), input.bedrooms());
         return new RentalHistoryPoint(
                 fiscalYear,
                 RentalEstimateStatus.AVAILABLE,
                 null,
                 calculation.estimatedMonthlyRent(),
                 calculation.hudBaseRate(),
-                calculation.hudBedroomRate(),
                 calculation.areaCoefficient(),
                 calculation.roomsCoefficient(),
                 calculation.referenceArea(),

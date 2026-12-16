@@ -10,7 +10,6 @@ public record RentalHistoryPoint(
         String reason,
         BigDecimal estimatedMonthlyRent,
         BigDecimal hudBaseRate,
-        BigDecimal hudBedroomRate,
         BigDecimal areaCoefficient,
         BigDecimal roomsCoefficient,
         Integer referenceArea,
