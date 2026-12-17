@@ -128,3 +128,54 @@ export function initializeMap(containerId) {
         return null;
     }
 }
+
+export function mapView(containerId, ctx, onPoint) {
+    const map = initializeMap(containerId);
+    let markers = [];
+    const valid = (lat, lon) => lat !== null && lon !== null && lat !== '' && lon !== '' &&
+        Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)) && Math.abs(Number(lat)) <= 90 && Math.abs(Number(lon)) <= 180;
+
+    if (map && onPoint) {
+        map.on('click', event => onPoint(event.lngLat.lat, event.lngLat.lng));
+    }
+    ctx.onCleanup(() => {
+        markers.forEach(marker => marker.remove());
+        if (map) map.remove();
+    });
+    return {
+        center: () => map?.getCenter(),
+        show(items, fit = true, onSelect) {
+            if (!map || !ctx.active()) return;
+            markers.forEach(marker => marker.remove());
+            markers = [];
+            const points = items.filter(item => valid(item.latitude, item.longitude));
+            for (const item of points) {
+                const marker = new maplibregl.Marker({ color: '#79513b' })
+                    .setLngLat([Number(item.longitude), Math.max(-85, Math.min(85, Number(item.latitude)))])
+                    .addTo(map);
+                const element = marker.getElement();
+                if (onSelect) {
+                    element.setAttribute('role', 'button');
+                    element.setAttribute('tabindex', '0');
+                    element.setAttribute('aria-label', item.title || 'Property');
+                    const select = event => {
+                        event.stopPropagation();
+                        onSelect(item);
+                    };
+                    element.addEventListener('click', select);
+                    element.addEventListener('keydown', event => {
+                        if (event.key === 'Enter' || event.key === ' ') select(event);
+                    });
+                }
+                markers.push(marker);
+            }
+            if (fit && points.length === 1) {
+                map.flyTo({ center: [Number(points[0].longitude), Math.max(-85, Math.min(85, Number(points[0].latitude)))], zoom: 13 });
+            } else if (fit && points.length > 1) {
+                const bounds = new maplibregl.LngLatBounds();
+                points.forEach(item => bounds.extend([Number(item.longitude), Math.max(-85, Math.min(85, Number(item.latitude)))]));
+                map.fitBounds(bounds, { padding: 45, maxZoom: 14 });
+            }
+        }
+    };
+}
