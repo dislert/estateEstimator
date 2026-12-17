@@ -1,5 +1,5 @@
-// Same-origin Spring Boot deployment. No mock responses.
 export const API_BASE = '/api/v1';
+
 export const session = {
     get token() {
         return sessionStorage.getItem('ee.token');
@@ -12,51 +12,57 @@ export const session = {
     }
 };
 
-const messages = {
+export function query(values) {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(values)) {
+        if (value !== '' && value !== null && value !== undefined) {
+            params.set(key, value);
+        }
+    }
+    return params.toString() ? '?' + params : '';
+}
+
+const errorLabels = {
     invalid_credentials: 'Invalid email or password.',
-    account_blocked: 'Your account is blocked.',
-    email_already_used: 'This email is already registered.',
+    account_blocked: 'Account blocked.',
+    email_already_used: 'Email is already registered.',
     unauthorized: 'Please sign in again.',
-    forbidden: 'Access denied.',
-    validation_error: 'Please check the highlighted fields.',
+    forbidden: 'You do not have permission for this action.',
+    validation_error: 'Check the submitted fields.',
     malformed_request: 'Invalid request.',
-    too_many_requests: 'Too many requests. Please try again later.'
+    too_many_requests: 'Too many requests. Try again later.'
 };
 
-export async function api(path, { method = 'GET', body, auth = true } = {}) {
+export async function api(path, { method = 'GET', body, auth = true, signal } = {}) {
     const headers = { Accept: 'application/json' };
-    if (body !== undefined)
-        headers['Content-Type'] = 'application/json';
-    if (auth && session.token)
-        headers.Authorization = `Bearer ${session.token}`;
-    let res;
+    const multipart = body instanceof FormData;
+    if (body !== undefined && !multipart) headers['Content-Type'] = 'application/json';
+    if (auth && session.token) headers.Authorization = 'Bearer ' + session.token;
+
+    let response;
     try {
-        res = await fetch(API_BASE + path, {
-            method,
-            headers,
-            body: body === undefined ? undefined : JSON.stringify(body)
+        response = await fetch(API_BASE + path, {
+            method, headers, signal,
+            body: multipart ? body : body === undefined ? undefined : JSON.stringify(body)
         });
-    }
-    catch {
+    } catch (error) {
+        if (error.name === 'AbortError') throw error;
         throw new Error('Unable to connect to the server.');
     }
-    if (res.status === 204)
-        return null;
-    let data;
-    try {
-        data = await res.json();
-    }
-    catch {
-        throw new Error(`Server returned an unexpected response (${res.status}).`);
-    }
-    if (!res.ok) {
-        if (auth && res.status === 401)
+    if (response.status === 204) return null;
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+        const error = new Error(errorLabels[data?.error] || data?.message || data?.error || 'Request failed (' + response.status + ').');
+        error.status = response.status;
+        error.fields = data?.fieldErrors;
+        error.trace = data?.traceId || response.headers.get('X-Trace-Id');
+        error.retry = response.headers.get('Retry-After');
+        if (auth && session.token && headers.Authorization === 'Bearer ' + session.token && response.status === 401) {
             session.clear();
-        const err = new Error(messages[data.error] || `Request failed (${res.status}).`);
-        err.fields = data.fieldErrors;
-        err.trace = data.traceId;
-        err.retry = res.headers.get('Retry-After');
-        throw err;
+            window.dispatchEvent(new Event('session-expired'));
+        }
+        throw error;
     }
+    if (data === null) throw new Error('Unexpected server response.');
     return data;
 }
